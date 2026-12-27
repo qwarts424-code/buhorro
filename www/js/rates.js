@@ -66,7 +66,7 @@ function makeRates({ $, S, write, typeAmount, store }) {
     }).join('');
     const rest = FX_CODES.filter(c => !mine.includes(c) && c !== base && (c === 'ARS' || c === 'USD' || r.usd[c]));
     $('vCambio').innerHTML = rows + '<select id="fxAdd" aria-label="Agregar una moneda"><option value="">Agregar una moneda</option>' + rest.map(c => '<option value="' + c + '">' + esc(name(c)) + '</option>').join('') + '</select>' +
-      '<p class="hint" style="margin-top:14px">Tocá una moneda para convertir desde ella. Las que no son dólar se calculan con su valor internacional del ' + when(r.usdAt) + ', así que son aproximadas.</p>';
+      '<p class="hint" style="margin-top:14px">Tocá una moneda para convertir desde ella. Las que no son dólar se calculan con su valor internacional del ' + when(r.usdAt) + ', así que son aproximadas.</p><p class="hint src"><a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Cotizaciones de ExchangeRate-API</a></p>';
   }
   $('vCambio').onclick = e => {
     const b = e.target.closest('button');

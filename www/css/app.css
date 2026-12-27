@@ -223,4 +223,5 @@ nav a{white-space:nowrap}@media(max-width:350px){nav a{font-size:12px}#xTabs but
 #hKey i{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,#c6201a,#5b6370,#007a3d)}
 #hNote{margin-top:0}
 .tbl .up{color:var(--in);font-weight:600}.tbl .down{color:var(--red);font-weight:600}
-
+/* ExchangeRate-API pide este enlace donde se usan sus cotizaciones */
+.src{margin:0;font-size:13px}.src a{color:inherit;display:inline-block;padding:14px 0}
