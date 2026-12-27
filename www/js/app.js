@@ -301,7 +301,7 @@ const typeAmount = e => {
   $('err').hidden = true;
 };
 $('fAmount').oninput = e => { typeAmount(e); feesHint(); };
-document.querySelector('.wide').onclick = e => {
+$('typeSeg').onclick = e => {
   const t = e.target.dataset.type;
   if (t && t !== F.type) { F.type = t; F.cat = null; renderForm(); }
 };
