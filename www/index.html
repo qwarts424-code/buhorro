@@ -273,12 +273,15 @@
       <button type="button" id="mClose" class="ic" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div id="talk" aria-live="polite"></div>
-    <label id="mWithL" class="check" hidden><input id="mWith" type="checkbox"><span>Incluir un resumen de mis números: totales del mes, créditos, tarjetas y metas</span></label>
-    <p id="mOut" class="hint" role="status" hidden></p>
     <div class="row ask">
       <input id="mIn" maxlength="400" placeholder="Escribí tu pregunta" aria-label="Tu pregunta" autocomplete="off">
       <button id="mSend" class="primary">Enviar</button>
     </div>
+    <div id="mHand" hidden>
+      <label class="check"><input id="mWith" type="checkbox"><span>Sumar un resumen de mis números</span></label>
+      <button type="button" id="mAsk" class="soft">Llevar la pregunta a Claude</button>
+    </div>
+    <p id="mOut" class="hint" role="status" hidden></p>
   </form>
 </dialog>
 <div id="gate" hidden>
@@ -312,7 +315,7 @@
 <dialog id="wSheet" aria-labelledby="wT">
   <form id="wForm" method="dialog">
     <div class="hi"><span id="wOwl"></span><h2 id="wT">Hola, soy Mango</h2></div>
-    <p>Voy a darte consejos según lo que cargues. Si además querés hacerme preguntas, te recomiendo tener Claude: es un asistente que tiene un plan gratis. Tocás “Preguntarle”, se abre Claude con tu pregunta escrita y vos la enviás.</p>
+    <p>Voy a darte consejos según lo que cargues. También podés preguntarme por tus números. Para lo que yo no sepa, te recomiendo tener Claude: es un asistente que tiene un plan gratis, y desde acá se abre con tu pregunta escrita.</p>
     <a class="soft btn" href="https://claude.ai" target="_blank" rel="noopener">Conocer Claude</a>
     <button type="button" id="wInst" class="soft" hidden>Instalar Buhorro en este teléfono</button>
     <p id="wInstT" class="hint" hidden></p>
@@ -333,6 +336,7 @@
 <script src="js/cards.js"></script>
 <script src="js/invest.js"></script>
 <script src="js/goals.js"></script>
+<script src="js/answers.js"></script>
 <script src="js/mango.js"></script>
 <script src="js/app.js"></script>
 </body>

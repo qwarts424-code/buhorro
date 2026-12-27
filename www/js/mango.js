@@ -56,7 +56,7 @@ function buildTips({ movs, creds, cards = [], inv = [], goals = [], saves = [], 
 }
 const ymd = iso => [+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8)];
 
-const IDEAS = ['¿En qué puedo gastar menos?', '¿Cómo vengo este mes?', '¿Me conviene sumar otra cuota?'];
+const IDEAS = ['¿Cuánto me queda este mes?', '¿En qué gasté más?', '¿Qué tengo que pagar?', '¿Me conviene sumar otra cuota?', '¿En qué puedo gastar menos?'];
 function makeMango({ $, S }) {
   let i = 0, sample = null, link = false, talk = [], busy = null;
 
@@ -127,17 +127,22 @@ function makeMango({ $, S }) {
     $('mOut').hidden = false;
   }
 
+  // Sin IA disponible contesta answers.js, y lo que no sabe se puede llevar a Claude.
+  // Para sumar respuestas con IA afuera de claude.ai alcanza con pasar a use() una función como la de claude.use('sample').
+  function reply(q) {
+    const t = answer(q, { movs: S.movs, cats: S.cats, creds: S.creds, cards: S.cards, inv: S.inv, goals: S.goals, saves: S.saves, prices: S.prices, rates: S.rates, idx: S.idx, rent: S.rent, day: today() });
+    talk.push({ role: 'user', content: q }, { role: 'assistant', content: t || 'Esa todavía no la sé contestar. Si querés, se la llevamos a Claude con el botón de abajo.' });
+    draw();
+  }
+
   function draw() {
-    if (link) {
-      $('mWithL').hidden = false; $('mOut').hidden = true; $('mSend').textContent = 'Abrir Claude'; $('talk').classList.add('short');
-      $('talk').innerHTML = '<div class="hi">' + owl() + '<p>Escribí tu pregunta y la llevo a tu Claude.</p></div><div class="ideas">' + IDEAS.map(q => '<button type="button" class="soft">' + q + '</button>').join('') + '</div>';
-      return;
-    }
+    $('mHand').hidden = !link || !talk.length; $('mOut').hidden = true;
     $('talk').innerHTML = '<div class="hi">' + owl() + '<p>Preguntame sobre tus gastos, tus tarjetas o cómo ahorrar.</p></div>' +
       talk.map(m => '<p class="' + (m.role === 'user' ? 'me' : 'he') + '">' + esc(m.content) + '</p>').join('') +
       (talk.length ? '' : '<div class="ideas">' + IDEAS.map(q => '<button type="button" class="soft">' + q + '</button>').join('') + '</div>');
     $('talk').scrollTop = 1e6;
   }
+  $('mAsk').onclick = () => { const l = talk.filter(m => m.role === 'user'); if (l.length) hand(l[l.length - 1].content); };
   async function ask(q) {
     if (!q || busy) return;
     talk.push({ role: 'user', content: q });
@@ -157,8 +162,8 @@ function makeMango({ $, S }) {
     }
     busy = null; $('mSend').disabled = false;
   }
-  $('mForm').onsubmit = e => { e.preventDefault(); if (busy) return; const q = $('mIn').value.trim(); if (link) return q ? hand(q) : $('mIn').focus(); $('mIn').value = ''; ask(q); };
-  $('talk').onclick = e => { if (!e.target.matches('.ideas button')) return; if (link) { $('mIn').value = e.target.textContent; $('mIn').focus(); } else ask(e.target.textContent); };
+  $('mForm').onsubmit = e => { e.preventDefault(); if (busy) return; const q = $('mIn').value.trim(); $('mIn').value = ''; if (!q) return $('mIn').focus(); link ? reply(q) : ask(q); };
+  $('talk').onclick = e => { if (!e.target.matches('.ideas button')) return; (link ? reply : ask)(e.target.textContent); };
   $('mClose').onclick = () => $('mSheet').close();
   $('mSheet').onclick = e => { if (e.target === $('mSheet')) $('mSheet').close(); };
   $('mSheet').addEventListener('close', () => busy?.abort());
@@ -166,7 +171,7 @@ function makeMango({ $, S }) {
     card,
     next() { i++; },
     open() { draw(); $('mSheet').showModal(); $('mIn').focus(); },
-    use(s) { sample = s; },
+    use(s) { sample = s; if (s) link = false; },
     outside() { link = true; }
   };
 }

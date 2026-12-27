@@ -128,7 +128,7 @@ select{font:inherit;color:inherit;width:100%;height:52px;margin-top:20px;border:
 .say{background:light-dark(#fff0d6,#33270f);border-radius:4px 18px 18px 18px;padding:14px 16px 4px}
 .say p{margin:0}.acts{display:flex;flex-wrap:wrap;gap:0 18px;min-height:10px}
 .acts button{font-weight:600;padding:0;text-decoration:underline;text-underline-offset:3px}
-#talk{height:min(56vh,460px);overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+#talk{height:min(46vh,400px);overflow-y:auto;display:flex;flex-direction:column;gap:10px}
 #talk p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .hi{display:grid;grid-template-columns:84px 1fr;gap:14px;align-items:center;font-weight:500}
 .me,.he{padding:10px 14px;border-radius:16px;max-width:88%}
@@ -175,4 +175,4 @@ form.flat .seg button{padding:4px 8px;line-height:1.25}
 #wForm>p{margin:0}
 .check{display:flex;gap:12px;align-items:center;min-height:44px;color:var(--ink)}
 .check input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--blue)}
-#talk.short{height:auto}
+#mHand{display:grid;gap:4px;border-top:1px solid var(--rule);padding-top:8px}
