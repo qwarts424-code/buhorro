@@ -126,6 +126,7 @@ async function signIn(sb) {
         fresh && (s === 500 || c === 'P0001' || /invitacion/.test(r.error?.message)) ? 'Este enlace de invitación ya no sirve. Pedí uno nuevo.' : 'No pude conectarme. Revisá la conexión y probá de nuevo.');
     };
     draw();
+    if (sessionStorage.getItem('buhorro.borrada')) { sessionStorage.removeItem('buhorro.borrada'); el('lNote').textContent = 'Listo: se borraron tu cuenta y tus datos.'; }
     el('gate').hidden = false;
   });
 }
@@ -148,6 +149,42 @@ function accountSheet(sb, user, pending, wipe, flush) {
     if (pending()) { flush(); return say('Hay cambios sin subir. Conectate a internet, esperá unos segundos y probá de nuevo.'); }
     await sb.auth.signOut({ scope: 'local' }).catch(() => {});
     wipe(); location.hash = ''; location.reload();
+  };
+  deleteSheet(sb, user, wipe);
+}
+
+// Borrar la cuenta: el servidor exige haber puesto la contraseña recién (ver supabase/schema.sql).
+function deleteSheet(sb, user, wipe) {
+  const sheet = el('dSheet');
+  let busy = false;
+  const close = () => { if (!busy) sheet.close(); };
+  const bad = t => { el('dErr').textContent = t; el('dErr').hidden = false; };
+  el('dMail').textContent = user.email;
+  el('aDel').onclick = () => { el('aSheet').close(); el('dPass').value = ''; el('dErr').hidden = true; sheet.showModal(); };
+  el('dClose').onclick = el('dNo').onclick = close;
+  sheet.onclick = e => { if (e.target === sheet) close(); };
+  sheet.oncancel = e => { if (busy) e.preventDefault(); };
+  const wait = on => { busy = on; el('dGo').disabled = el('dNo').disabled = on; el('dGo').textContent = on ? 'Borrando…' : 'Borrar para siempre'; };
+  el('dForm').onsubmit = async e => {
+    e.preventDefault();
+    if (busy) return;
+    if (!el('dPass').value) return bad('Poné tu contraseña para confirmar.');
+    el('dErr').hidden = true; wait(true);
+    const { error: no } = await sb.auth.signInWithPassword({ email: user.email, password: el('dPass').value }).catch(x => ({ error: x }));
+    if (no) {
+      wait(false);
+      return bad(no.code === 'invalid_credentials' || no.status === 400 ? 'Esa no es tu contraseña. No se borró nada.' :
+        no.status === 429 ? 'Hubo muchos intentos. Esperá unos minutos. No se borró nada.' : 'No pude conectarme. No se borró nada.');
+    }
+    const { error } = await Promise.resolve(sb.rpc('delete_my_account')).catch(x => ({ error: x }));
+    if (error) {
+      wait(false);
+      return bad(error.code ? 'No pude borrarla. Probá de nuevo en un rato.' : 'Se cortó la conexión y no sé si llegó a borrarse. Cerrá la app y volvé a abrirla para ver.');
+    }
+    await sb.auth.signOut({ scope: 'local' }).catch(() => {});
+    wipe();
+    sessionStorage.setItem('buhorro.borrada', '1');
+    location.hash = ''; location.reload();
   };
 }
 

@@ -350,7 +350,23 @@
     <label>Contraseña nueva<input id="aPass" type="password" autocomplete="new-password"></label>
     <button class="soft">Cambiar contraseña</button>
     <p id="aMsg" class="hint" role="status" hidden></p>
-    <button type="button" id="aOut" class="danger">Cerrar sesión</button>
+    <button type="button" id="aOut" class="soft">Cerrar sesión</button>
+    <button type="button" id="aDel" class="danger">Borrar mi cuenta</button>
+  </form>
+</dialog>
+<dialog id="dSheet" aria-labelledby="dT">
+  <form id="dForm" novalidate>
+    <div class="top">
+      <h2 id="dT">¿Borrar tu cuenta?</h2>
+      <button type="button" id="dClose" class="ic" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <p id="dMail" class="mail"></p>
+    <p>Se borran para siempre tu cuenta y todo lo que cargaste: movimientos, tarjetas, créditos, metas e inversiones. No se puede deshacer.</p>
+    <p class="hint">Para volver a usar Buhorro vas a necesitar un enlace de invitación.</p>
+    <label>Tu contraseña<input id="dPass" type="password" autocomplete="current-password"></label>
+    <p id="dErr" class="err" role="alert" hidden></p>
+    <button type="button" id="dNo" class="soft">Cancelar</button>
+    <button id="dGo" class="danger">Borrar para siempre</button>
   </form>
 </dialog>
 <dialog id="wSheet" aria-labelledby="wT">

@@ -33,6 +33,23 @@ drop trigger if exists check_invite on auth.users;
 create trigger check_invite before insert on auth.users for each row execute function private.check_invite();
 revoke all on function private.check_invite() from public;
 
+-- Cada persona puede borrar su propia cuenta, y con ella todos sus datos (docs cae en cascada).
+-- Pide haber puesto la contraseña hace menos de 5 minutos: una sesión abierta no alcanza.
+create or replace function public.delete_my_account() returns void language plpgsql security definer set search_path = '' as $$
+declare
+  me uuid := auth.uid();
+  entered numeric;
+begin
+  select max((a->>'timestamp')::numeric) into entered
+    from jsonb_array_elements(coalesce(auth.jwt()->'amr', '[]'::jsonb)) a where a->>'method' = 'password';
+  if me is null or entered is null or entered < extract(epoch from now()) - 300 then
+    raise exception 'falta la contraseña' using errcode = '42501';
+  end if;
+  delete from auth.users where id = me;
+end $$;
+revoke all on function public.delete_my_account() from public, anon;
+grant execute on function public.delete_my_account() to authenticated;
+
 -- Ver el código:      select code from private.invite;
 -- Cambiarlo (anula los enlaces anteriores, no las cuentas):
 --   update private.invite set code = replace(gen_random_uuid()::text, '-', '');

@@ -37,4 +37,6 @@ Contraseña olvidada, en el editor SQL de Supabase: `update auth.users set encry
 
 El plan gratis de Supabase puede pausar un proyecto con poca actividad durante 7 días (se reactiva desde su panel) y no trae copias de seguridad descargables.
 
-Pendiente para las tiendas: empaquetar `www/` con Capacitor; Apple exige poder borrar la cuenta desde la app.
+Borrar la cuenta: cada persona puede desde “Tu cuenta”, con su contraseña (`delete_my_account` en `supabase/schema.sql`). Borra también sus datos y no se puede deshacer.
+
+Pendiente para las tiendas: empaquetar `www/` con Capacitor.
