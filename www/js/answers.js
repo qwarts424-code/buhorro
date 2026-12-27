@@ -49,7 +49,7 @@ function answer(text, { movs, cats = [], creds = [], cards = [], inv = [], goals
     return (r.partial ? 'Con lo publicado hasta ahora, desde el ' : 'Desde el ') + long(r.on) + ' pagarías ' + money(Math.round(rent.cents * r.ratio / 100) * 100, 'ARS') + ' de alquiler, ' + money(Math.round(rent.cents * (r.ratio - 1) / 100) * 100, 'ARS') + ' más.' + (r.partial ? ' Todavía falta un dato, así que va a cambiar.' : '');
   }
   if (has(/\b(dolar|dolares|mep|euros?|uva)\b/) && has(/cuanto (esta|sale|vale|cotiza)|a cuanto|cotizacion|precio|valor|^(el )?(dolar|euro|uva|mep)\b/) && !has(/gast|tengo|ahorr/)) {
-    if (has(/\buva\b/)) { const u = uvaAt(idx.uva, day); return u && 'La UVA está a ' + money(Math.round(u.v * 100), 'ARS') + ' el ' + long(u.day) + '.'; }
+    if (has(/\buva\b/)) { const u = uvaAt(idx.uva, day); return u ? 'La UVA está a ' + money(Math.round(u.v * 100), 'ARS') + ' el ' + long(u.day) + '.' : 'Todavía no pude traer el valor de la UVA. Probá en un rato.'; }
     if (!rates) return 'Todavía no pude traer las cotizaciones. Probá en un rato.';
     const p = v => money(Math.round(v * 100), 'ARS'), at = r => ' (' + +r.at.slice(8, 10) + '/' + +r.at.slice(5, 7) + ')';
     if (has(/euro/)) return rates.usd?.EUR ? 'El euro está cerca de ' + p(rates.oficial.venta / rates.usd.EUR) + ' al dólar oficial. Es un cálculo aproximado.' : null;
@@ -127,4 +127,30 @@ function answer(text, { movs, cats = [], creds = [], cards = [], inv = [], goals
   }
   return null;
 }
-if (typeof module !== 'undefined') module.exports = { answer };
+// Preguntas que Mango seguro sabe contestar, con las palabras que las acercan a lo que escribió la persona.
+const QUESTIONS = [
+  ['¿Cuánto me queda este mes?', /qued|sobra|alcanz|disponible|puedo|comprar|plata|dinero|vacacion|viaj|gustos?/],
+  ['¿En qué gasté más?', /gast|compr|por ?que|tanto|caro|categor|plata/],
+  ['¿Qué tengo que pagar?', /pag|venc|deb|deuda|factur|cuenta/],
+  ['¿En qué puedo gastar menos?', /ahorr|menos|recort|bajar|ajust|consejo|ayud|mejor|gast/],
+  ['¿Cómo vengo este mes?', /como|mes|resumen|bien|mal|situacion|finanzas/],
+  ['¿Cuánto gasté el mes pasado?', /mes|pasad|anterior|antes|compar|gast/],
+  ['¿Cuánto gasté esta semana?', /semana|dias?\b|hoy|ayer/],
+  ['¿Cuál fue mi gasto más grande?', /grande|caro|mayor|gast/],
+  ['¿Cuánto me entró este mes?', /entr|cobr|gan|sueldo|ingres|aguinaldo/],
+  ['¿Cuánto gasté con tarjeta?', /tarjeta|visa|master|credito|cuota/],
+  ['¿Cuánto debo de mis créditos?', /credit|prestam|cuota|deb|deuda|uva|hipotec/],
+  ['¿Me conviene sumar otra cuota?', /cuota|conviene|puedo|comprar|prestam|credit|moto|auto|celular|tele/],
+  ['¿Cómo voy con mis metas?', /meta|ahorr|junt|objetivo|vacacion|viaj|aguinaldo/],
+  ['¿Cuánto valen mis inversiones?', /inver|accion|cedear|bono|fondo|plazo|rend|aguinaldo/],
+  ['¿A cuánto está el dólar?', /dolar|mep|euro|cambio|cotiz|moneda/],
+  ['¿Cuánto vale la UVA?', /uva|indice|inflacion/],
+  ['¿Cuánto me va a aumentar el alquiler?', /alquil|contrato|inquilin|icl|ipc|aument|inflacion/]
+];
+// Las más parecidas primero; si nada se parece, las más comunes. `seen` son las que ya preguntó.
+function suggest(text, seen = [], n = 3) {
+  const plainQ = t => fold(t).replace(/[^a-z0-9ñ ]/g, ''), q = plainQ(text), old = seen.map(plainQ);
+  return QUESTIONS.map(([t, re], i) => ({ t, i, hits: new Set(q.match(new RegExp(re.source, 'g'))).size }))
+    .filter(o => !old.includes(plainQ(o.t))).sort((a, b) => b.hits - a.hits || a.i - b.i).slice(0, n).map(o => o.t);
+}
+if (typeof module !== 'undefined') module.exports = { answer, suggest };

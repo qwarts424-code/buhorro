@@ -176,3 +176,4 @@ form.flat .seg button{padding:4px 8px;line-height:1.25}
 .check{display:flex;gap:12px;align-items:center;min-height:44px;color:var(--ink)}
 .check input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--blue)}
 #mHand{display:grid;gap:4px;border-top:1px solid var(--rule);padding-top:8px}
+.textlink{background:none;border:0;min-height:44px;padding:0;font:inherit;font-size:14px;color:inherit;text-decoration:underline;justify-self:start}

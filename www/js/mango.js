@@ -129,17 +129,19 @@ function makeMango({ $, S }) {
 
   // Sin IA disponible contesta answers.js, y lo que no sabe se puede llevar a Claude.
   // Para sumar respuestas con IA afuera de claude.ai alcanza con pasar a use() una función como la de claude.use('sample').
+  let more = [], lost = false;
   function reply(q) {
     const t = answer(q, { movs: S.movs, cats: S.cats, creds: S.creds, cards: S.cards, inv: S.inv, goals: S.goals, saves: S.saves, prices: S.prices, rates: S.rates, idx: S.idx, rent: S.rent, day: today() });
-    talk.push({ role: 'user', content: q }, { role: 'assistant', content: t || 'Esa todavía no la sé contestar. Si querés, se la llevamos a Claude con el botón de abajo.' });
+    talk.push({ role: 'user', content: q }, { role: 'assistant', content: t || 'Esa no la sé contestar, pero puedo ayudarte con estas:' });
+    more = suggest(q, talk.filter(m => m.role === 'user').map(m => m.content), t ? 3 : 4); lost = !t;
     draw();
   }
 
   function draw() {
-    $('mHand').hidden = !link || !talk.length; $('mOut').hidden = true;
+    $('mHand').hidden = !link || !lost; $('mOut').hidden = true;
     $('talk').innerHTML = '<div class="hi">' + owl() + '<p>Preguntame sobre tus gastos, tus tarjetas o cómo ahorrar.</p></div>' +
       talk.map(m => '<p class="' + (m.role === 'user' ? 'me' : 'he') + '">' + esc(m.content) + '</p>').join('') +
-      (talk.length ? '' : '<div class="ideas">' + IDEAS.map(q => '<button type="button" class="soft">' + q + '</button>').join('') + '</div>');
+      (talk.length && !link ? '' : '<div class="ideas">' + (talk.length ? (lost ? '' : '<p class="hint">También podés preguntarme:</p>') : '') + (talk.length ? more : IDEAS).map(q => '<button type="button" class="soft">' + q + '</button>').join('') + '</div>');
     $('talk').scrollTop = 1e6;
   }
   $('mAsk').onclick = () => { const l = talk.filter(m => m.role === 'user'); if (l.length) hand(l[l.length - 1].content); };
