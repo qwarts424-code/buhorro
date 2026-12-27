@@ -1,7 +1,7 @@
 {
 const $ = id => document.getElementById(id);
 const S = { movs: [], cats: [], creds: [], cards: [], inv: [], goals: [], saves: [], prices: {}, cfg: {}, rent: null, rates: null, idx: {}, loaded: false, view: 'resumen', ym: today().slice(0, 7), cur: 'ARS', cat: null, q: '' };
-const GROUPS = [[['tarjetas', 'Tarjetas'], ['creditos', 'Créditos'], ['alquiler', 'Alquiler']], [['metas', 'Metas'], ['inversiones', 'Inversiones'], ['cambio', 'Cambio']]];
+const GROUPS = [[['tarjetas', 'Tarjetas'], ['creditos', 'Créditos']], [['metas', 'Metas'], ['inversiones', 'Inversiones'], ['cambio', 'Cambio']], [['calculadora', 'Calculadora'], ['interes', 'Interés'], ['alquiler', 'Alquiler']]];
 let F = null;           // formulario abierto
 let store = null;
 let downloads = null;
@@ -33,7 +33,7 @@ function render() {
   $('subs').hidden = !pair;
   if (pair) $('subs').innerHTML = pair.map(([h, n]) => '<button data-go="' + h + '" aria-pressed="' + (h === S.view) + '">' + n + '</button>').join('');
   for (const b of $('curSeg').children) b.setAttribute('aria-pressed', b.dataset.cur === S.cur);
-  for (const [t, v, n] of [['tResumen', 'vResumen', 'resumen'], ['tMovs', 'vMovs', 'movimientos'], ['tPagar', 'vCards', 'tarjetas'], ['tPagar', 'vCred', 'creditos'], ['tPagar', 'vRent', 'alquiler'], ['tAhorro', 'vMetas', 'metas'], ['tAhorro', 'vInv', 'inversiones'], ['tAhorro', 'vCambio', 'cambio']]) {
+  for (const [t, v, n] of [['tResumen', 'vResumen', 'resumen'], ['tMovs', 'vMovs', 'movimientos'], ['tPagar', 'vCards', 'tarjetas'], ['tPagar', 'vCred', 'creditos'], ['tTools', 'vCalc', 'calculadora'], ['tTools', 'vGrow', 'interes'], ['tTools', 'vRent', 'alquiler'], ['tAhorro', 'vMetas', 'metas'], ['tAhorro', 'vInv', 'inversiones'], ['tAhorro', 'vCambio', 'cambio']]) {
     $(v).hidden = S.view !== n;
     if (S.view === n || pair?.some(([h]) => h === n)) $(t).setAttribute('aria-current', 'page'); else $(t).removeAttribute('aria-current');
   }
@@ -41,6 +41,7 @@ function render() {
   $('add').disabled = !S.loaded;
   $('csv').hidden = !downloads || !S.movs.length;
   if (S.view === 'cambio') return fx.render();
+  if (S.view === 'calculadora' || S.view === 'interes') return tools.render();
   const own = { creditos: credits, tarjetas: cards, inversiones: invest, metas: goals, alquiler: rent }[S.view];
   if (own && S.loaded) return own.render();
   renderHero(now);
@@ -49,7 +50,7 @@ function render() {
 
 // Recordatorio de ahorro: aparece cada vez que se abre la app, hasta que se cierra.
 let reminded = false;
-const reminder = () => S.loaded && !reminded && S.view !== 'metas' ? goalTips({ goals: S.goals, saves: S.saves, movs: S.movs, day: today() })[0] : null;
+const reminder = () => S.loaded && !reminded && !['metas', 'calculadora', 'interes'].includes(S.view) ? goalTips({ goals: S.goals, saves: S.saves, movs: S.movs, day: today() })[0] : null;
 function renderRemind() {
   const t = reminder();
   $('remind').hidden = !t;
@@ -334,7 +335,8 @@ $('hideCat').onclick = () => {
 };
 
 /* ---------- navegación ---------- */
-const VIEWS = ['resumen', 'movimientos', 'creditos', 'cambio', 'tarjetas', 'inversiones', 'metas', 'alquiler'];
+const VIEWS = ['resumen', 'movimientos', 'creditos', 'cambio', 'tarjetas', 'inversiones', 'metas', 'alquiler', 'calculadora', 'interes'];
+$('tTools').onclick = () => { location.hash = 'calculadora'; };
 $('subs').onclick = e => { if (e.target.dataset.go) location.hash = e.target.dataset.go; };
 const go = () => { const h = location.hash.slice(1); S.view = VIEWS.includes(h) ? h : 'resumen'; if (S.view !== 'movimientos') S.cat = null; render(); $('main').scrollTop = 0; };
 addEventListener('hashchange', go);
@@ -368,7 +370,7 @@ ro.observe($('main'));
 
 const ctx = { $, S, write, typeAmount, openForm, editMov, bars, render, store: () => store };
 ctx.owlSays = t => '<aside class="mango">' + owl() + '<div class="say"><p>' + esc(t) + '</p><div class="acts"></div></div></aside>';
-const goals = makeGoals(ctx), credits = makeCredits(ctx), cards = makeCards(ctx), invest = makeInvest(ctx), fx = makeRates(ctx), rent = makeRent(ctx), mango = makeMango(ctx);
+const goals = makeGoals(ctx), credits = makeCredits(ctx), cards = makeCards(ctx), invest = makeInvest(ctx), fx = makeRates(ctx), rent = makeRent(ctx), tools = makeTools(ctx), mango = makeMango(ctx);
 $('mT').textContent = MASCOT;
 
 // Precios de todo el mercado: un código que no figura no existe.

@@ -177,3 +177,28 @@ form.flat .seg button{padding:4px 8px;line-height:1.25}
 .check input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--blue)}
 #mHand{display:grid;gap:4px;border-top:1px solid var(--rule);padding-top:8px}
 .textlink{background:none;border:0;min-height:44px;padding:0;font:inherit;font-size:14px;color:inherit;text-decoration:underline;justify-self:start}
+#tTools{display:flex;align-items:center;gap:6px;margin-left:auto;padding:0 12px;border-radius:22px;background:rgb(0 0 0/.22);font-size:14px;font-weight:600}
+#tTools svg{width:20px;height:20px}#tTools[aria-current]{background:#fff;color:#0a46bd}
+#tTools~#me{margin-left:0}
+.big.xs{font-size:clamp(20px,6vw,32px)}.big.calc{white-space:normal;overflow-wrap:anywhere}
+.calc{text-align:right}.lead.calc{min-height:1.45em;font-size:18px;overflow-wrap:anywhere}
+#keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:420px;margin:auto}
+#keys button{min-height:54px;border-radius:16px;background:var(--soft);font-size:22px;font-weight:600;user-select:none}
+#keys .op{color:var(--blue)}
+#keys [data-key="="]{grid-column:span 2;background:var(--blue);color:var(--on)}
+#keys button:active{opacity:.6}
+#past h2{margin:28px 0 6px}
+#past button{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;padding:10px 0;border-bottom:1px solid var(--rule);text-align:right}
+#past span{color:var(--dim);overflow-wrap:anywhere;text-align:left}#past b{overflow-wrap:anywhere}
+#yRef small{display:block;font-size:14px;font-weight:500}
+#yOut{margin-top:28px;--put:light-dark(#0a5cff,#4a86f0);--won:light-dark(#e07b00,#c97a14)}
+#yChart{touch-action:pan-y;margin-top:12px}
+#yChart svg{display:block;stroke:none}#yChart line{stroke:var(--rule);stroke-width:1}
+#yChart text{fill:var(--dim);font-size:13px}#yChart .put{fill:var(--put)}#yChart .won{fill:var(--won)}
+#yKey p{margin:0 0 6px;font-weight:600}
+#yKey div{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+#yKey i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:8px}#yKey .put{background:var(--put)}#yKey .won{background:var(--won)}
+#yTable{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+#yTable th,#yTable td{padding:8px 0;text-align:right;border-bottom:1px solid var(--rule)}
+#yTable th{color:var(--dim);font-weight:500}#yTable :is(th,td):first-child{text-align:left}
+@media(max-width:350px){#tTools{padding:0 9px;font-size:13px;flex:none}#tTools svg{display:none}.brand{font-size:17px;gap:7px}.hero .subs button{font-size:14px}}

@@ -18,7 +18,7 @@
   <aside id="remind" aria-label="Recordatorio de ahorro" hidden></aside>
   <header class="hero">
     <div class="in">
-      <p class="brand"><img src="img/icono.svg" alt="" width="36" height="36">Buhorro<button id="me" class="ic" aria-label="Tu cuenta" hidden><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></button></p>
+      <p class="brand"><img src="img/icono.svg" alt="" width="36" height="36">Buhorro<button id="tTools"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8.500 7h7M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg>Herramientas</button><button id="me" class="ic" aria-label="Tu cuenta" hidden><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></button></p>
       <div class="seg subs" id="subs" role="group" aria-label="Sección" hidden></div>
       <div class="month" id="monthRow">
         <button id="prev" class="ic" aria-label="Mes anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -54,6 +54,32 @@
     </form>
     <p id="rHow" class="how" aria-live="polite"></p>
     <p class="hint rfoot">Usá lo que dice tu contrato. Es una cuenta orientativa: IPC nacional del INDEC e ICL del Banco Central.</p>
+  </section>
+  <section id="vCalc" class="in view" hidden>
+    <div id="keys" role="group" aria-label="Teclas"></div>
+    <div id="past"></div>
+  </section>
+  <section id="vGrow" class="in view" hidden>
+    <form id="yForm" class="flat" novalidate>
+      <div class="seg wide" id="yCur" role="group" aria-label="Moneda"><button type="button" data-cur="USD">Dólares</button><button type="button" data-cur="ARS">Pesos</button></div>
+      <div class="row">
+        <label>Empezás con<input id="yStart" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+        <label>Sumás por mes<input id="yMonth" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+      </div>
+      <div class="row">
+        <label>Durante cuántos años<input id="yYears" inputmode="numeric" autocomplete="off"></label>
+        <label>Rinde por año, en %<input id="yRate" inputmode="decimal" autocomplete="off"></label>
+      </div>
+      <p class="ask">Promedio histórico del S&amp;P 500</p>
+      <div class="seg wide" id="yRef" role="group" aria-label="Usar el promedio del S&amp;P 500"></div>
+      <p id="yPesos" class="hint" hidden>Ese promedio es en dólares. En pesos, poné el rendimiento que esperás de tu inversión.</p>
+    </form>
+    <div id="yOut" hidden>
+      <div id="yKey" aria-live="polite"></div>
+      <div id="yChart"></div>
+      <details><summary>Ver año por año</summary><table id="yTable"></table></details>
+    </div>
+    <p id="yNote" class="hint rfoot"></p>
   </section>
   <section id="vCambio" class="in view" hidden></section>
   <section id="vMovs" class="in view" hidden>
@@ -334,6 +360,7 @@
 <script src="js/rates.js"></script>
 <script src="js/credits.js"></script>
 <script src="js/rent.js"></script>
+<script src="js/tools.js"></script>
 <script src="js/cards.js"></script>
 <script src="js/invest.js"></script>
 <script src="js/goals.js"></script>

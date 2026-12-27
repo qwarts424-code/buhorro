@@ -43,7 +43,7 @@ function answer(text, { movs, cats = [], creds = [], cards = [], inv = [], goals
   if (has(/\bpor ?que\b|en que (invierto|me conviene invertir)|conviene (invertir|comprar dolares)|va a (subir|bajar)|explica|que es\b|que significa/)) return null;
 
   if (has(/alquiler/) && !has(/gast/)) {
-    if (!rent?.cents || !rent.start || (rent.by === 'fijo' && !rent.pct)) return 'Todavía no cargaste tu alquiler. Ponelo en A pagar, Alquiler, y te digo cuánto va a aumentar.';
+    if (!rent?.cents || !rent.start || (rent.by === 'fijo' && !rent.pct)) return 'Todavía no cargaste tu alquiler. Ponelo en Herramientas, Alquiler, y te digo cuánto va a aumentar.';
     const r = rentRise(rent, rentDates(rent, day).k, idx);
     if (r.ratio === null) return 'Tu próximo aumento es el ' + long(r.on) + ', pero todavía no salió el índice para calcularlo.';
     return (r.partial ? 'Con lo publicado hasta ahora, desde el ' : 'Desde el ') + long(r.on) + ' pagarías ' + money(Math.round(rent.cents * r.ratio / 100) * 100, 'ARS') + ' de alquiler, ' + money(Math.round(rent.cents * (r.ratio - 1) / 100) * 100, 'ARS') + ' más.' + (r.partial ? ' Todavía falta un dato, así que va a cambiar.' : '');
