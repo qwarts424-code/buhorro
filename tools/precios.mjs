@@ -1,6 +1,7 @@
 // Trae cotizaciones, índices y precios, y los deja en www/data/. Lo corre .github/workflows/sitio.yml.
 // Cada fuente falla por separado: si una no responde, queda el dato anterior.
 import { readFile, writeFile } from 'node:fs/promises';
+import { rows } from './xlsx.mjs';
 const DIR = new URL('../www/data/', import.meta.url);
 const load = async (f, d) => { try { return JSON.parse(await readFile(new URL(f, DIR), 'utf8')); } catch { return d; } };
 const get = async u => {
@@ -108,6 +109,32 @@ await prices('fondos', async () => {
   return l;
 });
 await writeFile(new URL('precios.json', DIR), JSON.stringify({ list, src }));
+
+// S&P 500 y Dow Jones: el peso es el de la cartera diaria de los fondos SPY y DIA (State Street), que copian esos índices.
+const us = await load('indices.json', {});
+await part('indices', async () => {
+  const by = Object.fromEntries((await get('https://data912.com/live/usa_stocks')).filter(x => good(x.c) && typeof x.pct_change === 'number' && Math.abs(x.pct_change) < 60).map(x => [x.symbol, x]));
+  // la rueda de Nueva York: día hábil de allá, y antes de que abra vale la anterior
+  const closed = new Set('2026-12-25 2027-01-01 2027-01-18 2027-02-15 2027-03-26 2027-05-31 2027-06-18 2027-07-05 2027-09-06 2027-11-25 2027-12-24'.split(' '));
+  const ny = new Date(new Date(now - 45 * 6e4 - 9 * 36e5).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }) + 'T12:00:00Z');
+  while ([0, 6].includes(ny.getUTCDay()) || closed.has(ny.toISOString().slice(0, 10))) ny.setUTCDate(ny.getUTCDate() - 1);
+  for (const [key, fund, min, max] of [['sp500', 'spy', 400, 60], ['dow', 'dia', 28, 30]])
+    await part(key, async () => {
+      const r = await fetch('https://www.ssga.com/library-content/products/fund-data/etfs/us/holdings-daily-us-en-' + fund + '.xlsx', { signal: AbortSignal.timeout(30000), headers: { 'user-agent': 'Mozilla/5.0' } });
+      need(r.ok, 'HTTP ' + r.status);
+      const t = rows(Buffer.from(await r.arrayBuffer())), h = t.findIndex(x => x.includes('Ticker') && x.includes('Weight'));
+      need(h >= 0, 'cambió el formato');
+      const [n, s, w] = ['Name', 'Ticker', 'Weight'].map(c => t[h].indexOf(c)), asOf = /(\d{1,2})-([A-Z][a-z]{2})-(\d{4})/.exec(t.slice(0, h).flat().join(' '));
+      const all = t.slice(h + 1).filter(x => /^[A-Z][A-Z.]*$/.test(x[s] || '') && good(+x[w])).sort((a, b) => b[w] - a[w]);
+      const sum = all.reduce((a, x) => a + +x[w], 0);
+      need(all.length >= min && sum > 95 && sum < 101, 'cartera rara: ' + all.length + ' papeles, ' + sum);
+      const list = all.slice(0, max).filter(x => by[x[s]]).map(x => ({ s: x[s], n: x[n], w: +(+x[w]).toFixed(3), p: by[x[s]].c, d: by[x[s]].pct_change }));
+      need(list.length > Math.min(all.length, max) * .9, 'faltan precios');
+      us[key] = { at: ny.toISOString().slice(0, 10), of: all.length, asOf: asOf?.[0], list };
+      console.log(key + ': ' + list.length + ' de ' + all.length + ', cartera del ' + asOf?.[0] + ', ' + JSON.stringify(list.slice(0, 3)) + ' sin precio: ' + all.slice(0, max).filter(x => !by[x[s]]).map(x => x[s]));
+    });
+});
+await writeFile(new URL('indices.json', DIR), JSON.stringify(us));
 
 console.log('Dólar ' + fx.latest.oficial?.venta + ' · MEP ' + fx.latest.mep?.venta + ' · UVA hasta ' + Object.keys(fx.indices.uva).pop() + ' · IPC ' + Object.keys(fx.indices.ipc).pop() + ' · ' + Object.keys(list).length + ' precios');
 if (bad.length) console.log('::warning::Sin actualizar: ' + bad.join(', '));

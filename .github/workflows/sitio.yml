@@ -4,6 +4,7 @@ on:
     branches: [main]
   schedule:
     - cron: '41 20 * * 1-5' # 17:41 en Argentina
+    - cron: '41 22 * * 1-5' # 19:41, con Nueva York ya cerrada todo el año
   workflow_dispatch:
 permissions:
   contents: write
