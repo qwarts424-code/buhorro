@@ -1,7 +1,7 @@
 :root{color-scheme:light dark;
---bg:light-dark(#fff,#0e1116);--ink:light-dark(#0b0d12,#f2f4f8);--dim:light-dark(#5a6070,#a3abbb);
---soft:light-dark(#eef2fb,#1b212c);--rule:light-dark(#dfe4ee,#29303d);
---hero:light-dark(#0a5cff,#0a46bd);--blue:light-dark(#0a5cff,#6b9dff);--on:light-dark(#fff,#0e1116);
+--bg:light-dark(#fff,#0a0b0c);--ink:light-dark(#0b0d12,#f2f4f8);--dim:light-dark(#5b5e64,#a9acb2);
+--soft:light-dark(#f0f1f2,#1d1f22);--rule:light-dark(#dfe0e3,#2d3034);
+--hero:#111214;--silver:linear-gradient(135deg,#fafafa,#c9ccd1);--blue:light-dark(#1b1d20,#d9dbdf);--on:light-dark(#fff,#111214);
 --in:light-dark(#00783f,#4fd08f);--red:light-dark(#c81e18,#ff8a84)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -18,14 +18,16 @@ button svg,nav svg,.cat svg{width:24px;height:24px;display:block}
 .hero :focus-visible,#add:focus-visible{outline-color:currentColor}
 .ic{width:44px;display:grid;place-items:center;border-radius:50%;flex:none}
 
-.hero{background:var(--hero);color:#fff;padding:10px 0 18px}
+.hero{background-color:var(--hero);color:#fff;padding:10px 0 18px;border-bottom:1px solid light-dark(#111214,#2d3034);position:relative;isolation:isolate}
+/* brillo de tarjeta */
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(125deg,rgb(255 255 255/.17),rgb(255 255 255/.03) 38%,transparent 60%,rgb(255 255 255/.07))}
 .month{display:flex;align-items:center;margin-inline:-10px}
 .month h1{font-size:18px;font-weight:600;margin:0;min-width:8.4em;text-align:center}
 .month .seg{margin-left:auto}
 .seg{display:flex;padding:3px;border-radius:14px;background:var(--soft)}
 .seg button{border-radius:11px;padding:0 14px;font-weight:600;min-height:44px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.hero .seg{background:rgb(0 0 0/.22)}.hero .seg button[aria-pressed=true]{background:#fff;color:#0a46bd}
+.hero .seg{background:rgb(255 255 255/.12)}.hero .seg button[aria-pressed=true]{background:var(--silver);color:#111214}
 .wide button{flex:1}
 #sum p{margin:0}
 .lead{margin-top:10px!important;font-weight:500}
@@ -72,7 +74,7 @@ nav a[aria-current]{color:var(--blue);font-weight:600}
 #add svg{width:30px;height:30px;stroke-width:2.5}
 
 dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:96%;overflow-y:auto;border-radius:24px 24px 0 0;background:var(--bg);color:var(--ink)}
-dialog::backdrop{background:rgb(5 10 25/.55)}
+dialog::backdrop{background:rgb(0 0 0/.6)}
 form{padding:12px 20px 20px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
 .top{display:flex;justify-content:space-between;align-items:center}
 .amount{display:flex;align-items:center;gap:10px;border-bottom:3px solid var(--blue)}
@@ -125,14 +127,14 @@ select{font:inherit;color:inherit;width:100%;height:52px;margin-top:20px;border:
 .eyes{transform-origin:60px 49px;animation:blink 5s infinite}
 @keyframes blink{0%,95%,100%{transform:none}97.5%{transform:scaleY(.08)}}
 @media(prefers-reduced-motion:reduce){.eyes{animation:none}}
-.say{background:light-dark(#fff0d6,#33270f);border-radius:4px 18px 18px 18px;padding:14px 16px 4px}
+.say{background:light-dark(#f0f1f2,#1d1f22);border-radius:4px 18px 18px 18px;padding:14px 16px 4px}
 .say p{margin:0}.acts{display:flex;flex-wrap:wrap;gap:0 18px;min-height:10px}
 .acts button{font-weight:600;padding:0;text-decoration:underline;text-underline-offset:3px}
 #talk{height:min(46vh,400px);overflow-y:auto;display:flex;flex-direction:column;gap:10px}
 #talk p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .hi{display:grid;grid-template-columns:84px 1fr;gap:14px;align-items:center;font-weight:500}
 .me,.he{padding:10px 14px;border-radius:16px;max-width:88%}
-.me{align-self:flex-end;background:var(--blue);color:var(--on)}.he{align-self:flex-start;background:light-dark(#fff0d6,#33270f)}
+.me{align-self:flex-end;background:var(--blue);color:var(--on)}.he{align-self:flex-start;background:light-dark(#f0f1f2,#1d1f22)}
 .ideas{display:grid;gap:8px;justify-items:start;margin-top:auto}
 .row.ask{grid-template-columns:minmax(0,1fr) auto}.ask input{height:52px}
 .primary:disabled{opacity:.55}
@@ -154,7 +156,7 @@ form .end{position:sticky;bottom:0;background:var(--bg);padding:8px 0;margin-bot
 .lbl{margin:0 0 4px;font-size:14px;font-weight:500;color:var(--dim)}
 #feesL{display:flex;align-items:center;gap:12px;margin-top:8px}#feesL input{width:84px;margin:0}
 #payRow .hint{margin:8px 0 0}
-#remind{background:light-dark(#fff0d6,#33270f)}
+#remind{background:light-dark(#f0f1f2,#1d1f22)}
 #remind .in{display:grid;grid-template-columns:52px minmax(0,1fr) 44px;gap:12px;align-items:start;padding-block:12px 4px;padding-right:8px}
 #remind p{margin:0;font-size:15px;line-height:1.4}
 #remind div button{font-weight:600;padding:0;text-decoration:underline;text-underline-offset:3px}
@@ -177,8 +179,8 @@ form.flat .seg button{padding:4px 8px;line-height:1.25}
 .check input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--blue)}
 #mHand{display:grid;gap:4px;border-top:1px solid var(--rule);padding-top:8px}
 .textlink{background:none;border:0;min-height:44px;padding:0;font:inherit;font-size:14px;color:inherit;text-decoration:underline;justify-self:start}
-#tTools{display:flex;align-items:center;gap:6px;margin-left:auto;padding:0 12px;border-radius:22px;background:rgb(0 0 0/.22);font-size:14px;font-weight:600}
-#tTools svg{width:20px;height:20px}#tTools[aria-current]{background:#fff;color:#0a46bd}
+#tTools{display:flex;align-items:center;gap:6px;margin-left:auto;padding:0 12px;border-radius:22px;background:rgb(255 255 255/.12);font-size:14px;font-weight:600}
+#tTools svg{width:20px;height:20px}#tTools[aria-current]{background:var(--silver);color:#111214}
 #tTools~#me{margin-left:0}
 .big.xs{font-size:clamp(20px,6vw,32px)}.big.calc{white-space:normal;overflow-wrap:anywhere}
 .calc{text-align:right}.lead.calc{min-height:1.45em;font-size:18px;overflow-wrap:anywhere}
@@ -191,7 +193,7 @@ form.flat .seg button{padding:4px 8px;line-height:1.25}
 #past button{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;padding:10px 0;border-bottom:1px solid var(--rule);text-align:right}
 #past span{color:var(--dim);overflow-wrap:anywhere;text-align:left}#past b{overflow-wrap:anywhere}
 #yRef small{display:block;font-size:14px;font-weight:500}
-#yOut{margin-top:28px;--put:light-dark(#0a5cff,#4a86f0);--won:light-dark(#e07b00,#c97a14)}
+#yOut{margin-top:28px;--put:light-dark(#4a4e55,#8b9098);--won:light-dark(#b98d3a,#d8b25f)}
 #yChart{touch-action:pan-y;margin-top:12px}
 #yChart svg{display:block;stroke:none}#yChart line{stroke:var(--rule);stroke-width:1}
 #yChart text{fill:var(--dim);font-size:13px}#yChart .put{fill:var(--put)}#yChart .won{fill:var(--won)}
@@ -205,7 +207,7 @@ form.flat .seg button{padding:4px 8px;line-height:1.25}
 .hero .subs button{flex:auto}
 .xsum{margin:10px 0 4px}
 .xr{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px;align-items:center;min-height:64px;border-bottom:1px solid var(--rule)}
-.xr .ic{margin-left:-10px;color:var(--dim)}.xr .ic[aria-pressed=true]{color:light-dark(#b85f00,#ffa21f)}.xr .ic[aria-pressed=true] path{fill:currentColor}
+.xr .ic{margin-left:-10px;color:var(--dim)}.xr .ic[aria-pressed=true]{color:light-dark(#94701f,#d8b25f)}.xr .ic[aria-pressed=true] path{fill:currentColor}
 .xr b{display:block;font-weight:600;overflow-wrap:anywhere}.xr small{display:block;color:var(--dim);font-size:14px}
 .xr div:last-child{text-align:right;white-space:nowrap}
 .xr small.up{color:var(--in);font-weight:600}.xr small.down{color:var(--red);font-weight:600}
@@ -221,3 +223,4 @@ nav a{white-space:nowrap}@media(max-width:350px){nav a{font-size:12px}#xTabs but
 #hKey i{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,#c6201a,#5b6370,#007a3d)}
 #hNote{margin-top:0}
 .tbl .up{color:var(--in);font-weight:600}.tbl .down{color:var(--red);font-weight:600}
+

@@ -30,5 +30,5 @@ def uri(fill, op):
     return 'url("data:image/svg+xml,' + quote(svg, safe=" ='/:(),.-") + '")'
 open(sys.argv[2], 'w').write(
     '/* Generado por tools/marca_de_agua.py. No editar a mano. */\n'
-    f"body{{background-image:{uri('#4d7fe0', .13)}}}\n.hero{{background-image:{uri('#fff', .1)}}}\n")
+    f"body{{background-image:{uri('#80858d', .1)}}}\n.hero{{background-image:{uri('#fff', .045)}}}\n")
 print(''.join(signs), W, H)
