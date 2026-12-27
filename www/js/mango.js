@@ -138,7 +138,7 @@ function makeMango({ $, S }) {
   }
 
   function draw() {
-    $('mHand').hidden = !link || !lost; $('mOut').hidden = true;
+    $('mHand').hidden = !TO_CLAUDE || !link || !lost; $('mOut').hidden = true;
     $('talk').innerHTML = '<div class="hi">' + owl() + '<p>Preguntame sobre tus gastos, tus tarjetas o cómo ahorrar.</p></div>' +
       talk.map(m => '<p class="' + (m.role === 'user' ? 'me' : 'he') + '">' + esc(m.content) + '</p>').join('') +
       (talk.length && !link ? '' : '<div class="ideas">' + (talk.length ? (lost ? '' : '<p class="hint">También podés preguntarme:</p>') : '') + (talk.length ? more : IDEAS).map(q => '<button type="button" class="soft">' + q + '</button>').join('') + '</div>');

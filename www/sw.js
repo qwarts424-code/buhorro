@@ -1,5 +1,5 @@
 // Primero la red, para tener siempre la última versión; sin señal, la copia guardada.
-const CACHE = 'buhorro-3';
+const CACHE = 'buhorro-4';
 const SHELL = ['./', 'manifest.webmanifest', 'css/app.css', 'css/monedas.css', 'img/icono.svg', 'vendor/supabase.js', 'data/cotizaciones.json', 'data/precios.json',
   ...['config', 'format', 'brand', 'categories', 'store', 'remote', 'rates', 'credits', 'rent', 'cards', 'invest', 'goals', 'answers', 'mango', 'app'].map(f => 'js/' + f + '.js')];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => {}))))); });

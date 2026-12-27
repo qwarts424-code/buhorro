@@ -1,5 +1,8 @@
 // Nombres en un solo lugar. Si cambian, cambiar también <title> en index.html.
 const APP = 'Buhorro', MASCOT = 'Mango';
+// Apagado a pedido: el enlace para llevar una pregunta a Claude y su recomendación en la bienvenida.
+// Con true vuelven los dos.
+const TO_CLAUDE = false;
 
 // El búho, dibujado con luz desde la izquierda. mood: 'ok' | 'alert'
 const owl = (mood = 'ok') => `<svg class="owl" viewBox="0 0 120 128" role="img" aria-label="${MASCOT}, el búho">

@@ -163,10 +163,10 @@ function installHelp() {
     el(b).onclick = async () => { const i = installer; installer = null; if (i) { i.prompt(); await i.userChoice; } installHelp(); };
   }
 }
-// La primera vez: instalarla y para qué sirve Claude.
+// La primera vez: instalarla y, si TO_CLAUDE está prendido, para qué sirve Claude.
 function welcome() {
   if (localStorage.getItem('buhorro.hola')) return;
-  el('wOwl').innerHTML = owl();
+  el('wOwl').innerHTML = owl(); el('wAi').hidden = !TO_CLAUDE;
   installHelp();
   el('wSheet').onclose = () => localStorage.setItem('buhorro.hola', '1');
   el('wGo').onclick = () => el('wSheet').close();
