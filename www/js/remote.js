@@ -122,7 +122,7 @@ async function signIn(sb) {
         c === 'user_already_exists' ? 'Ya hay una cuenta con ese mail. Tocá “Ya tengo cuenta”.' :
         c === 'weak_password' ? 'Elegí una contraseña más difícil.' :
         s === 429 ? 'Hubo muchos intentos. Esperá unos minutos.' :
-        fresh && s === 500 ? 'Este enlace de invitación ya no sirve. Pedí uno nuevo.' : 'No pude conectarme. Revisá la conexión y probá de nuevo.');
+        fresh && (s === 500 || c === 'P0001' || /invitacion/.test(r.error?.message)) ? 'Este enlace de invitación ya no sirve. Pedí uno nuevo.' : 'No pude conectarme. Revisá la conexión y probá de nuevo.');
     };
     draw();
     el('gate').hidden = false;

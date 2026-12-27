@@ -8,7 +8,7 @@ create table if not exists public.docs (
   primary key (user_id, list, id)
 );
 alter table public.docs enable row level security;
-revoke all on public.docs from anon;
+revoke all on public.docs from anon, authenticated;
 grant select, insert, update, delete on public.docs to authenticated;
 drop policy if exists "cada quien lo suyo" on public.docs;
 create policy "cada quien lo suyo" on public.docs for all to authenticated
