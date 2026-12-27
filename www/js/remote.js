@@ -210,4 +210,17 @@ function welcome() {
   el('wGo').onclick = () => el('wSheet').close();
   el('wSheet').showModal();
 }
-if ('serviceWorker' in navigator && BACKEND.url && !(window.claude && claude.use)) navigator.serviceWorker.register('sw.js').catch(() => {});
+// Si sale una versión nueva, la app se recarga sola, pero nunca mientras se está cargando algo.
+function autoUpdate() {
+  const sw = navigator.serviceWorker;
+  let had = !!sw.controller, stale = false;
+  const swap = () => {
+    if (!stale || document.querySelector('dialog[open]') || /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName)) return;
+    stale = false; location.reload();
+  };
+  sw.addEventListener('controllerchange', () => { stale = had; had = true; swap(); });
+  document.addEventListener('close', () => setTimeout(swap, 300), true);
+  addEventListener('hashchange', swap);
+  sw.register('sw.js').then(reg => document.addEventListener('visibilitychange', () => { swap(); if (!document.hidden) reg.update().catch(() => {}); })).catch(() => {});
+}
+if ('serviceWorker' in navigator && BACKEND.url && !(window.claude && claude.use)) autoUpdate();
