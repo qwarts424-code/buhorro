@@ -108,7 +108,7 @@ async function signIn(sb) {
       e.preventDefault();
       const bad = t => { el('lErr').textContent = t; el('lErr').hidden = false; };
       const email = el('lMail').value.trim(), password = el('lPass').value;
-      if (!/^\S+@\S+\.\S+$/.test(email)) return bad('Revisá el mail.');
+      if (!/^\S+@\S+\.\S+$/.test(email)) return bad('Escribí tu mail completo, por ejemplo nombre@gmail.com.');
       if (password.length < (fresh ? 8 : 1)) return bad(fresh ? 'La contraseña tiene que tener 8 caracteres o más.' : 'Poné tu contraseña.');
       el('lGo').disabled = true;
       let r;
