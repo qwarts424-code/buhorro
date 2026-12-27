@@ -1,0 +1,10 @@
+name: Sonda
+on: { push: { branches: [sonda-cors] } }
+jobs:
+  s:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for u in https://data912.com/live/arg_stocks https://data912.com/live/arg_cedears https://data912.com/live/arg_bonds https://data912.com/live/usa_stocks https://dolarapi.com/v1/dolares/oficial https://dolarapi.com/v1/ambito/dolares/bolsa; do
+            echo "== $u"; curl -s -D - -o b.json -H 'Origin: https://qwarts424-code.github.io' --compressed -w 'BYTES %{size_download} T %{time_total}\n' "$u" | grep -i 'HTTP/\|access-control\|cache\|age\|last-mod\|date\|BYTES\|ratelimit\|expires'; head -c 250 b.json; echo; done
+          curl -s https://data912.com/openapi.json | head -c 6000
