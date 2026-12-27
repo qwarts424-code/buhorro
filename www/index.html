@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<title>Buhorro</title>
+<meta name="claude:search" content="App de finanzas personales en español para el celular: se cargan gastos e ingresos en pesos o dólares, y se ve cuánto se gastó en el mes, cuánto queda y en qué categorías se fue la plata. Tiene un encabezado azul con la línea de gasto acumulado, barras por categoría, signos de monedas del mundo como marca de agua y un historial con búsqueda. Suma tarjetas de crédito con su resumen mensual por categoría, créditos en cuotas, metas de ahorro, inversiones y un conversor de monedas con dólar oficial y MEP. Un búho naranja llamado Mango da consejos y responde preguntas. También: registro de gastos, control de gastos, expense tracker, money manager.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a5cff">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap">
+<link rel="icon" href="img/icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icono-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/monedas.css">
+</head>
+<body>
+<main id="main">
+  <aside id="remind" aria-label="Recordatorio de ahorro" hidden></aside>
+  <header class="hero">
+    <div class="in">
+      <p class="brand"><img src="img/icono.svg" alt="" width="36" height="36">Buhorro<button id="me" class="ic" aria-label="Tu cuenta" hidden><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></button></p>
+      <div class="seg subs" id="subs" role="group" aria-label="Sección" hidden></div>
+      <div class="month" id="monthRow">
+        <button id="prev" class="ic" aria-label="Mes anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <h1 id="monthName"></h1>
+        <button id="next" class="ic" aria-label="Mes siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+        <div id="curSeg" class="seg" role="group" aria-label="Moneda" hidden>
+          <button data-cur="ARS">$</button><button data-cur="USD">US$</button>
+        </div>
+      </div>
+      <div id="sum"></div>
+    </div>
+  </header>
+  <p id="notice" class="notice" role="status" hidden></p>
+  <section id="vResumen" class="in view"></section>
+  <section id="vCards" class="in view" hidden></section>
+  <section id="vMetas" class="in view" hidden></section>
+  <section id="vInv" class="in view" hidden></section>
+  <section id="vCred" class="in view" hidden></section>
+  <section id="vRent" class="in view" hidden>
+    <form id="rForm" class="flat" novalidate>
+      <label><span id="rAmtT">Alquiler que pagás hoy</span><input id="rAmt" inputmode="decimal" autocomplete="off" placeholder="En pesos"></label>
+      <div class="row">
+        <label>Empezó el contrato<input id="rStart" type="date"></label>
+        <label>Aumenta cada<select id="rEvery"><option value="1">1 mes</option><option value="2">2 meses</option><option value="3">3 meses</option><option value="4">4 meses</option><option value="6">6 meses</option><option value="12">12 meses</option></select></label>
+      </div>
+      <p class="ask">¿Con qué aumenta?</p>
+      <div class="seg wide" id="rBy" role="group" aria-label="Con qué aumenta"><button type="button" data-by="ipc">IPC</button><button type="button" data-by="icl">ICL</button><button type="button" data-by="fijo">Porcentaje</button></div>
+      <label id="rPctL">Porcentaje de cada aumento<input id="rPct" inputmode="decimal" autocomplete="off" placeholder="Por ejemplo, 10"></label>
+      <p class="ask" id="rWhenH">¿Qué aumento querés ver?</p>
+      <div class="seg wide" id="rWhen" role="group" aria-label="Qué aumento"></div>
+      <p class="ask" id="rLagH">¿Hasta qué mes toma el IPC?</p>
+      <div class="seg wide" id="rLag" role="group" aria-label="Último mes de IPC"></div>
+    </form>
+    <p id="rHow" class="how" aria-live="polite"></p>
+    <p class="hint rfoot">Usá lo que dice tu contrato. Es una cuenta orientativa: IPC nacional del INDEC e ICL del Banco Central.</p>
+  </section>
+  <section id="vCambio" class="in view" hidden></section>
+  <section id="vMovs" class="in view" hidden>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Buscar en todo" aria-label="Buscar movimientos" autocomplete="off">
+      <button id="csv" class="soft" hidden>Exportar</button>
+    </div>
+    <button id="chip" class="chip" hidden></button>
+    <div id="list"></div>
+  </section>
+</main>
+<nav>
+  <a href="#resumen" id="tResumen"><svg viewBox="0 0 24 24"><path d="M4 20V11M12 20V4M20 20v-6"/></svg>Resumen</a>
+  <a href="#tarjetas" id="tPagar"><svg viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 10h18M7 14h4"/></svg>A pagar</a>
+  <button id="add" aria-label="Cargar un movimiento"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <a href="#movimientos" id="tMovs"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Historial</a>
+  <a href="#metas" id="tAhorro"><svg viewBox="0 0 24 24"><path d="M4 17l6-6 4 4 6-8M15 7h5v5"/></svg>Ahorros</a>
+</nav>
+
+<dialog id="sheet" aria-labelledby="sheetT">
+  <form id="form" novalidate>
+    <div class="top">
+      <h2 id="sheetT">Nuevo movimiento</h2>
+      <button type="button" id="close" class="ic" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="seg wide" id="typeSeg" role="group" aria-label="Tipo">
+      <button type="button" data-type="gasto">Gasto</button><button type="button" data-type="ingreso">Ingreso</button>
+    </div>
+    <div class="amount">
+      <button type="button" id="fCur" aria-label="Cambiar moneda"></button>
+      <input id="fAmount" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Monto">
+    </div>
+    <p id="err" class="err" role="alert" hidden></p>
+    <div id="payRow">
+      <p class="lbl">¿Con qué pagaste?</p>
+      <div class="seg wide" id="paySeg" role="group" aria-label="Forma de pago">
+        <button type="button" data-pay="cash">Efectivo o débito</button><button type="button" data-pay="card">Tarjeta</button>
+      </div>
+      <div id="cardBox">
+        <div class="chips" id="cardPick" role="group" aria-label="Qué tarjeta"></div>
+        <label id="feesL">Cuotas<input id="fFees" inputmode="numeric" maxlength="2" placeholder="1" autocomplete="off"></label>
+      </div>
+      <p class="hint" id="feesHint" hidden></p>
+    </div>
+    <div id="cats" role="group" aria-label="Categoría"></div>
+    <div id="newCat" class="row" hidden>
+      <input id="fNewCat" maxlength="24" placeholder="Nombre de la categoría" aria-label="Nombre de la categoría nueva" autocomplete="off">
+      <button type="button" id="addCat" class="soft">Agregar</button>
+    </div>
+    <button type="button" id="hideCat" class="link" hidden>Quitar esta categoría</button>
+    <div class="row">
+      <label>Fecha<input id="fDate" type="date"></label>
+      <label>Nota<input id="fNote" maxlength="80" placeholder="Opcional" autocomplete="off"></label>
+    </div>
+    <div class="row end">
+      <button type="button" id="del" class="danger" hidden>Borrar</button>
+      <button id="save" class="primary">Guardar</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="cSheet" aria-labelledby="cT">
+  <form id="cForm" novalidate>
+    <div class="top">
+      <h2 id="cT">Nuevo crédito</h2>
+      <button type="button" id="cClose" class="ic" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <label>Nombre<input id="cName" maxlength="40" placeholder="Por ejemplo, préstamo del auto" autocomplete="off"></label>
+    <div class="seg wide" id="cKind" role="group" aria-label="Tipo de crédito"><button type="button" data-kind="ARS">Pesos</button><button type="button" data-kind="USD">Dólares</button><button type="button" data-kind="UVA">UVA</button></div>
+    <div class="amount">
+      <button type="button" id="cCur"></button>
+      <input id="cCuota" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Valor de cada cuota">
+    </div>
+    <p class="hint" id="cHint" aria-live="polite"></p>
+    <div class="row">
+      <label>Cuotas en total<input id="cN" inputmode="numeric" maxlength="3" autocomplete="off"></label>
+      <label>Ya pagadas<input id="cBefore" inputmode="numeric" maxlength="3" placeholder="0" autocomplete="off"></label>
+    </div>
+    <div class="row">
+      <label>Próximo vencimiento<input id="cNext" type="date"></label>
+      <label><span id="cLentT">Te prestaron</span><input id="cLent" inputmode="decimal" placeholder="Opcional" autocomplete="off"></label>
+    </div>
+    <p id="cErr" class="err" role="alert" hidden></p>
+    <div class="row end">
+      <button type="button" id="cDel" class="danger" hidden>Borrar</button>
+      <button class="primary">Guardar</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="kSheet" aria-labelledby="kT">
+  <form id="kForm" novalidate>
+    <div class="top">
+      <h2 id="kT"></h2>
+      <button type="button" id="kX" class="ic" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <label>Nombre<input id="kName" maxlength="30" placeholder="Por ejemplo, Visa del banco" autocomplete="off"></label>
+    <div class="row">
+      <label>Día de cierre<input id="kClose" inputmode="numeric" maxlength="2" placeholder="Del 1 al 31" autocomplete="off"></label>
+      <label>Día de vencimiento<input id="kDue" inputmode="numeric" maxlength="2" placeholder="Del 1 al 31" autocomplete="off"></label>
+    </div>
+    <p class="hint">Están en tu último resumen. No cargues el número de la tarjeta.</p>
+    <p id="kErr" class="err" role="alert" hidden></p>
+    <div class="row end">
+      <button type="button" id="kDel" class="danger" hidden>Borrar</button>
+      <button class="primary">Guardar</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="iSheet" aria-labelledby="iT">
+  <form id="iForm" novalidate>
+    <div class="top">
+      <h2 id="iT"></h2>
+      <button type="button" id="iX" class="ic" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="row">
+      <label>Nombre<input id="iName" maxlength="40" placeholder="Por ejemplo, fondo" autocomplete="off"></label>
+      <label>Tipo<select id="iKind"></select></label>
+    </div>
+    <div class="amount">
+      <button type="button" id="iCur" aria-label="Cambiar moneda"></button>
+      <input id="iPut" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Plata que pusiste">
+    </div>
+    <p class="hint">Plata que pusiste</p>
+    <div>
+      <p class="lbl">¿De dónde sale esa plata?</p>
+      <div class="seg wide" id="iSrc" tabindex="-1" role="group" aria-label="Origen de la plata">
+        <button type="button" data-src="now">La pongo ahora</button><button type="button" data-src="had">Ya la tenía</button>
+      </div>
+    </div>
+    <label id="iPesosL">Pesos que usaste<input id="iPesos" inputmode="decimal" placeholder="Si usaste dólares, dejalo vacío" autocomplete="off"></label>
+    <div id="iAuto" class="fijo">
+      <div class="row">
+        <label id="iSymL"><span></span><input id="iSym" maxlength="80" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+        <label id="iQtyL"><span></span><input id="iQty" inputmode="decimal" autocomplete="off"></label>
+      </div>
+      <p class="hint" id="iHint"></p>
+    </div>
+    <label id="iValueL">Cuánto vale hoy<input id="iValue" inputmode="decimal" placeholder="Si es nueva, dejalo vacío" autocomplete="off"></label>
+    <div id="iFijo" class="fijo">
+      <label>Tasa anual, TNA (%)<input id="iRate" inputmode="decimal" autocomplete="off"></label>
+      <div class="row">
+        <label>Empezó<input id="iFrom" type="date"></label>
+        <label>Vence<input id="iTo" type="date"></label>
+      </div>
+    </div>
+    <p id="iErr" class="err" role="alert" hidden></p>
+    <div class="row end">
+      <button type="button" id="iDel" class="danger" hidden>Borrar</button>
+      <button class="primary">Guardar</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="fSheet" aria-labelledby="fT">
+  <form id="fForm" novalidate>
+    <div class="top">
+      <h2 id="fT"></h2>
+      <button type="button" id="fX" class="ic" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="amount">
+      <span id="fCurI"></span>
+      <input id="fFlow" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Monto">
+    </div>
+    <label id="fPesosL">Si fue en pesos, ¿cuántos?<input id="fPesos" inputmode="decimal" placeholder="Si fue en dólares, dejalo vacío" autocomplete="off"></label>
+    <label id="fQtyL"><span></span><input id="fQty" inputmode="decimal" autocomplete="off"></label>
+    <p id="fErr" class="err" role="alert" hidden></p>
+    <div class="row">
+      <button class="primary">Sumar</button>
+      <button class="soft" data-out>Retirar</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="gSheet" aria-labelledby="gT">
+  <form id="gForm" novalidate>
+    <div class="top">
+      <h2 id="gT"></h2>
+      <button type="button" id="gX" class="ic" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <label>Nombre<input id="gName" maxlength="40" placeholder="Por ejemplo, vacaciones" autocomplete="off"></label>
+    <div class="amount">
+      <button type="button" id="gCur" aria-label="Cambiar moneda"></button>
+      <input id="gCents" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Cuánto querés ahorrar">
+    </div>
+    <p class="hint">Cuánto querés ahorrar en ese tiempo</p>
+    <div class="row">
+      <label>Cada cuánto<select id="gEvery"></select></label>
+      <label>Empieza<input id="gFrom" type="date"></label>
+    </div>
+    <label id="gToL">Fecha final<input id="gTo" type="date"></label>
+    <p id="gErr" class="err" role="alert" hidden></p>
+    <div class="row end">
+      <button type="button" id="gDel" class="danger" hidden>Borrar</button>
+      <button class="primary">Guardar</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="hSheet" aria-labelledby="hT">
+  <form id="hForm" novalidate>
+    <div class="top">
+      <h2 id="hT"></h2>
+      <button type="button" id="hX" class="ic" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="amount">
+      <span id="hCur"></span>
+      <input id="hIn" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Monto">
+    </div>
+    <label>Fecha<input id="hDate" type="date"></label>
+    <p id="hErr" class="err" role="alert" hidden></p>
+    <div class="row">
+      <button class="primary">Aparté</button>
+      <button class="soft" data-out>Saqué</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="mSheet" aria-labelledby="mT">
+  <form id="mForm">
+    <div class="top">
+      <h2 id="mT"></h2>
+      <button type="button" id="mClose" class="ic" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div id="talk" aria-live="polite"></div>
+    <label id="mWithL" class="check" hidden><input id="mWith" type="checkbox"><span>Incluir un resumen de mis números: totales del mes, créditos, tarjetas y metas</span></label>
+    <p id="mOut" class="hint" role="status" hidden></p>
+    <div class="row ask">
+      <input id="mIn" maxlength="400" placeholder="Escribí tu pregunta" aria-label="Tu pregunta" autocomplete="off">
+      <button id="mSend" class="primary">Enviar</button>
+    </div>
+  </form>
+</dialog>
+<div id="gate" hidden>
+  <form id="lForm" class="flat" novalidate>
+    <p class="brand"><img src="img/icono.svg" alt="" width="64" height="64">Buhorro</p>
+    <h2 id="lT"></h2>
+    <label>Mail<input id="lMail" type="email" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+    <label>Contraseña<input id="lPass" type="password"></label>
+    <button type="button" id="lEye" class="text">Mostrar</button>
+    <p id="lErr" class="err" role="alert" hidden></p>
+    <button id="lGo" class="primary"></button>
+    <button type="button" id="lSwap" class="soft"></button>
+    <p id="lNote" class="hint"></p>
+  </form>
+</div>
+<dialog id="aSheet" aria-labelledby="aT">
+  <form id="aForm" novalidate>
+    <div class="top">
+      <h2 id="aT">Tu cuenta</h2>
+      <button type="button" id="aClose" class="ic" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <p id="aMail" class="mail"></p>
+    <button type="button" id="aInst" class="soft" hidden>Instalar en este teléfono</button>
+    <p id="aInstT" class="hint" hidden></p>
+    <label>Contraseña nueva<input id="aPass" type="password" autocomplete="new-password"></label>
+    <button class="soft">Cambiar contraseña</button>
+    <p id="aMsg" class="hint" role="status" hidden></p>
+    <button type="button" id="aOut" class="danger">Cerrar sesión</button>
+  </form>
+</dialog>
+<dialog id="wSheet" aria-labelledby="wT">
+  <form id="wForm" method="dialog">
+    <div class="hi"><span id="wOwl"></span><h2 id="wT">Hola, soy Mango</h2></div>
+    <p>Voy a darte consejos según lo que cargues. Si además querés hacerme preguntas, te recomiendo tener Claude: es un asistente que tiene un plan gratis. Tocás “Preguntarle”, se abre Claude con tu pregunta escrita y vos la enviás.</p>
+    <a class="soft btn" href="https://claude.ai" target="_blank" rel="noopener">Conocer Claude</a>
+    <button type="button" id="wInst" class="soft" hidden>Instalar Buhorro en este teléfono</button>
+    <p id="wInstT" class="hint" hidden></p>
+    <button type="button" id="wGo" class="primary">Empezar</button>
+  </form>
+</dialog>
+<div id="toast" role="status" hidden><span></span><button hidden></button></div>
+
+<script src="js/config.js"></script>
+<script src="js/format.js"></script>
+<script src="js/brand.js"></script>
+<script src="js/categories.js"></script>
+<script src="js/store.js"></script>
+<script src="js/remote.js"></script>
+<script src="js/rates.js"></script>
+<script src="js/credits.js"></script>
+<script src="js/rent.js"></script>
+<script src="js/cards.js"></script>
+<script src="js/invest.js"></script>
+<script src="js/goals.js"></script>
+<script src="js/mango.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
