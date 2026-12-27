@@ -405,7 +405,7 @@ async function start(was) {
     },
     rates(r) { S.rates = r; if (['cambio', 'mercado'].includes(S.view)) render(); },
     indices(x) { S.idx = x; if (['creditos', 'alquiler', 'resumen'].includes(S.view)) render(); },
-    indexes(x) { S.indexes = x; if (S.view === 'mercado') render(); },
+    indexes(x) { S.indexes = x || {}; if (S.view === 'mercado') render(); },
     prices(l) { S.market = l; S.prices = market(); if (S.loaded) render(); },
     problem(t) { $('notice').textContent = t || ''; $('notice').hidden = !t; }
   });

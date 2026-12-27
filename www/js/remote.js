@@ -69,7 +69,7 @@ async function remoteStore(on) {
   // cotizaciones, índices y precios los publica el sitio una vez por día
   const file = f => fetch('data/' + f).then(r => r.ok ? r.json() : null).catch(() => null);
   file('cotizaciones.json').then(d => { if (d?.latest) on.rates(d.latest); if (d?.indices) on.indices(d.indices); });
-  file('indices.json').then(d => { if (d) on.indexes(d); });
+  file('indices.json').then(d => { on.indexes(d); });
   file('precios.json').then(d => { if (d?.list && Object.keys(d.list).length) on.prices(d.list); });
 
   const put = (n, id, doc) => {

@@ -39,9 +39,8 @@ function moveColor(d) {
   return 'rgb(' + zero.map((c, i) => Math.round(c + (end[i] - c) * k)).join(' ') + ')';
 }
 
-function makeMap({ $, S }) {
+function makeMap({ $, S, live }) {
   let which = 'merval', open = null;
-  const date = iso => +iso.slice(8, 10) + ' de ' + monthOf(iso);
   const enDate = s => { const [d, m, y] = s.split('-'); return +d + '/' + (['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].indexOf(m) + 1) + '/' + y; };
   const pct = w => (w < .1 ? w.toFixed(2) : w.toFixed(1)).replace('.', ',') + '%';
 
@@ -59,7 +58,7 @@ function makeMap({ $, S }) {
     $('hTabs').innerHTML = Object.entries(INDEXES).map(([k, n]) => '<button type="button" data-index="' + k + '" aria-pressed="' + (k === which) + '">' + esc(n) + '</button>').join('');
     const x = data();
     $('hMap').hidden = $('hKey').hidden = $('hMore').hidden = !x;
-    if (!x) { $('hInfo').textContent = 'Todavía no pude traer los datos de este índice. Probá en un rato.'; $('hNote').textContent = ''; return; }
+    if (!x) { $('hInfo').textContent = !S.indexes || !S.market ? 'Trayendo los datos…' : 'Todavía no pude traer los datos de este índice. Probá en un rato.'; $('hNote').textContent = ''; return; }
     const W = $('hMap').clientWidth || 320, H = Math.round(Math.min(460, Math.max(340, W * 1.05))), box = squarify(x.list.map(o => o.w), W, H);
     $('hMap').style.height = H + 'px';
     $('hMap').innerHTML = x.list.map((o, i) => {
@@ -76,8 +75,8 @@ function makeMap({ $, S }) {
   }
   function info(x) {
     const o = x.list.find(o => o.s === open), n = f => x.list.filter(f).length;
-    $('hInfo').innerHTML = o ? '<b>' + esc(o.n) + '</b> (' + esc(o.s) + '): ' + movePct(o.d) + ', cerró a ' + SIGN[x.cur] + '\u00a0' + o.p.toLocaleString('es-AR', { maximumFractionDigits: 2 }) + '. Pesa ' + (o.est ? 'cerca del ' : 'el ') + pct(o.w) + ' del índice.'
-      : 'Rueda del ' + date(x.at) + ': ' + n(o => o.d > 0) + ' en alza y ' + n(o => o.d < 0) + ' en baja. Tocá una para ver el detalle.';
+    $('hInfo').innerHTML = o ? '<b>' + esc(o.n) + '</b> (' + esc(o.s) + '): ' + movePct(o.d) + ', a ' + SIGN[x.cur] + '\u00a0' + o.p.toLocaleString('es-AR', { maximumFractionDigits: 2 }) + '. Pesa ' + (o.est ? 'cerca del ' : 'el ') + pct(o.w) + ' del índice.'
+      : live.status(which === 'merval' ? 'arg_stocks' : 'usa_stocks', x.at) + ' ' + n(o => o.d > 0) + ' en alza y ' + n(o => o.d < 0) + ' en baja.';
   }
   $('hTabs').onclick = e => { const b = e.target.closest('[data-index]'); if (b) { which = b.dataset.index; open = null; render(); } };
   $('hMap').onclick = e => {

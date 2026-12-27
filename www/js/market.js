@@ -19,11 +19,12 @@ function findPapers(list, text, max = 40) {
 }
 
 function makeMarket({ $, S, write, store }) {
-  const map = makeMap({ $, S });
+  const live = makeLive({ S, redraw: () => { if (S.view === 'mercado') draw(); } }), map = makeMap({ $, S, live });
   let chosen = null; // la pestaña que tocó; si no tocó ninguna depende de si sigue algo
   const price = x => SIGN[x.cur] + '\u00a0' + x.p.toLocaleString('es-AR', { minimumFractionDigits: x.p % 1 ? 2 : 0, maximumFractionDigits: x.p < 10 ? 3 : 2 });
   const short = iso => +iso.slice(8, 10) + '/' + +iso.slice(5, 7);
-  const long = iso => +iso.slice(8, 10) + ' de ' + monthOf(iso);
+  // hoy, hace cuánto; si no, de qué día es
+  const when = iso => isoDay(new Date(iso)) === today() ? agoText(Date.now() - Date.parse(iso)) : short(isoDay(new Date(iso)));
   // lo que la persona tiene en Inversiones, sin repetir
   const mine = () => [...new Set(S.inv.filter(v => v.sym && !v.closed && S.market?.[v.sym] && S.market[v.sym].per !== 1000).map(v => v.sym))];
 
@@ -31,10 +32,11 @@ function makeMarket({ $, S, write, store }) {
     const r = S.rates, p = v => money(Math.round(v * 100), 'ARS');
     if (!r) { $('sum').innerHTML = '<p class="lead">Dólar MEP</p><p class="big">$\u00a0–</p><p class="vs">Todavía no pude traer las cotizaciones</p>'; return; }
     const move = q => q.prev ? movePct((q.venta / q.prev - 1) * 100) : '', big = p(r.mep.venta);
-    $('sum').innerHTML = '<p class="lead">Dólar MEP</p><p class="big' + (big.length > 12 ? ' l' : '') + '">' + big + '</p><p class="vs">' + [move(r.mep), short(isoDay(new Date(r.mep.at)))].filter(Boolean).join(' · ') + '</p>' +
-      '<div class="two"><p>Oficial<b>' + p(r.oficial.venta) + '</b>' + [move(r.oficial), short(isoDay(new Date(r.oficial.at)))].filter(Boolean).join(' · ') + '</p><p>Diferencia<b>' + ((r.mep.venta / r.oficial.venta - 1) * 100).toLocaleString('es-AR', { maximumFractionDigits: 1 }) + '%</b>entre MEP y oficial</p></div>';
+    $('sum').innerHTML = '<p class="lead">Dólar MEP</p><p class="big' + (big.length > 12 ? ' l' : '') + '">' + big + '</p><p class="vs">' + [move(r.mep), when(r.mep.at)].filter(Boolean).join(' · ') + '</p>' +
+      '<div class="two"><p>Oficial<b>' + p(r.oficial.venta) + '</b>' + [move(r.oficial), when(r.oficial.at)].filter(Boolean).join(' · ') + '</p><p>Diferencia<b>' + ((r.mep.venta / r.oficial.venta - 1) * 100).toLocaleString('es-AR', { maximumFractionDigits: 1 }) + '%</b>entre MEP y oficial</p></div>';
   }
-  function render() { hero(); map.render(); list(); }
+  function draw() { hero(); map.render(); list(); }
+  function render() { draw(); live.refresh(); }
   function list() {
     const all = S.market, own = all ? mine() : [], fav = S.fav.filter(s => all?.[s]);
     const tabs = [['seguidos', 'Seguidos'], ['acciones', 'Acciones'], ['cedears', 'CEDEARs'], ['bonos', 'Bonos']];
@@ -50,7 +52,9 @@ function makeMarket({ $, S, write, store }) {
       return;
     }
     const day = syms.map(s => all[s].at).sort().pop(), moves = syms.map(s => all[s].d).filter(d => d !== undefined), n = f => moves.filter(f).length;
-    $('xSum').textContent = 'Precios del ' + long(day) + (moves.length > 1 && !q.trim() ? ': ' + n(d => d > 0) + ' en alza y ' + n(d => d < 0) + ' en baja' : '') + (syms.some(s => all[s].per === 100) ? '. Bonos: precio cada 100 nominales' : '') + '.';
+    // los bonos cierran antes y vienen aparte
+    const feed = syms.every(s => all[s].per === 100) ? 'arg_bonds' : tab === 'cedears' && !q.trim() ? 'arg_cedears' : 'arg_stocks';
+    $('xSum').textContent = live.status(feed, day) + (moves.length > 1 && !q.trim() ? ' ' + n(d => d > 0) + ' en alza y ' + n(d => d < 0) + ' en baja.' : '') + (syms.some(s => all[s].per === 100) ? ' Bonos: precio cada 100 nominales.' : '');
     $('xList').innerHTML = syms.map(s => {
       const x = all[s], on = S.fav.includes(s), name = PAPER_NAMES[s];
       return '<div class="xr"><button class="ic" data-fav="' + esc(s) + '" aria-pressed="' + on + '" aria-label="Seguir ' + esc(name || s) + '">' + icon('M12 4l2.500 5.200 5.700.8-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.8z') + '</button>' +

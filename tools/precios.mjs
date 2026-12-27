@@ -77,7 +77,7 @@ const old = await load('precios.json', { list: {}, src: {} }), list = {}, src = 
 const wd = new Date(today + 'T12:00:00Z');
 const off = new Set();
 await part('feriados', async () => {
-  for (const y of new Set([+today.slice(0, 4), +new Date(now - 10 * 864e5).toISOString().slice(0, 4)]))
+  for (const y of new Set([+today.slice(0, 4), +new Date(+now + 10 * 864e5).toISOString().slice(0, 4), +new Date(now - 10 * 864e5).toISOString().slice(0, 4)]))
     for (const f of await get('https://api.argentinadatos.com/v1/feriados/' + y)) off.add(f.fecha);
 });
 while ([0, 6].includes(wd.getUTCDay()) || off.has(wd.toISOString().slice(0, 10))) wd.setUTCDate(wd.getUTCDate() - 1);
@@ -112,10 +112,12 @@ await writeFile(new URL('precios.json', DIR), JSON.stringify({ list, src }));
 
 // S&P 500 y Dow Jones: el peso es el de la cartera diaria de los fondos SPY y DIA (State Street), que copian esos índices.
 const us = await load('indices.json', {});
+if (off.size) us.closed = { ...us.closed, ar: [...off].sort() };
 await part('indices', async () => {
   const by = Object.fromEntries((await get('https://data912.com/live/usa_stocks')).filter(x => good(x.c) && typeof x.pct_change === 'number' && Math.abs(x.pct_change) < 60).map(x => [x.symbol, x]));
   // la rueda de Nueva York: día hábil de allá, y antes de que abra vale la anterior
   const closed = new Set('2026-12-25 2027-01-01 2027-01-18 2027-02-15 2027-03-26 2027-05-31 2027-06-18 2027-07-05 2027-09-06 2027-11-25 2027-12-24'.split(' '));
+  us.closed = { ...us.closed, us: [...closed] };
   const ny = new Date(new Date(now - 45 * 6e4 - 9 * 36e5).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }) + 'T12:00:00Z');
   while ([0, 6].includes(ny.getUTCDay()) || closed.has(ny.toISOString().slice(0, 10))) ny.setUTCDate(ny.getUTCDate() - 1);
   for (const [key, fund, min, max] of [['sp500', 'spy', 400, 60], ['dow', 'dia', 28, 30]])

@@ -3,8 +3,8 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '41 20 * * 1-5' # 17:41 en Argentina
-    - cron: '41 22 * * 1-5' # 19:41, con Nueva York ya cerrada todo el año
+    - cron: '41 20 * * 1-5' # 17:41 en Argentina, por si falla la de la noche
+    - cron: '41 22 * * 1-5' # 19:41, con los dos mercados cerrados
   workflow_dispatch:
 permissions:
   contents: write
@@ -37,6 +37,12 @@ jobs:
         with:
           path: www
       - id: pages
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+      # a veces GitHub contesta "Deployment failed, try again later"
+      - if: steps.pages.outcome == 'failure'
+        run: sleep 30
+      - if: steps.pages.outcome == 'failure'
         uses: actions/deploy-pages@v5
       - name: Avisar si quedó desactualizado
         if: steps.precios.outcome == 'failure'

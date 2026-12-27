@@ -11,6 +11,7 @@ App de finanzas personales. Un solo código web (`www/`), sin paso de compilaci�
 - `js/rent.js`: calculadora de alquileres (IPC, ICL o porcentaje fijo). El contrato se guarda en `cfg/alquiler`.
 - `js/tools.js`: sección Herramientas (calculadora e interés compuesto; la de alquileres está en `rent.js`). El promedio del S&P 500 está en `SP500`, con su fuente: actualizarlo una vez por año.
 - `js/market.js`: panel de mercado. Las listas de papeles están ahí; los precios y la variación del día (`d`, en %) salen de `data/precios.json`. Los que la persona sigue van en `cfg/mercado`.
+- `js/live.js`: precios al entrar a Mercado, directo desde data912 y DolarApi, y hace cuánto son. Los horarios de cada rueda están en `MARKETS`. Si una fuente no responde quedan los precios que dejó la tarea diaria.
 - `js/map.js`: mapa de los índices. S&P 500 y Dow salen de `data/indices.json` (pesos de los fondos SPY y DIA, variación de data912). Los pesos del Merval están en `MERVAL` y se actualizan a mano cada tres meses, después de la revisión de MSCI.
 - `js/cards.js`: tarjetas. Una compra es un gasto con `card` y `fees`; cuenta entera en el Resumen el día de la compra y por cuota en el resumen de la tarjeta.
 - `js/invest.js`: inversiones. Con código y cantidad el valor sale de `cfg/precios` (acciones, CEDEARs y bonos de data912; fondos de ArgentinaDatos), que carga la tarea diaria. El resto se carga a mano; el plazo fijo se calcula con la TNA.
