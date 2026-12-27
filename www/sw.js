@@ -1,7 +1,7 @@
 // Primero la red, para tener siempre la última versión; sin señal, la copia guardada.
-const CACHE = 'buhorro-6';
-const SHELL = ['./', 'manifest.webmanifest', 'css/app.css', 'css/monedas.css', 'img/icono.svg', 'vendor/supabase.js', 'data/cotizaciones.json', 'data/precios.json',
-  ...['config', 'format', 'brand', 'categories', 'store', 'remote', 'rates', 'credits', 'rent', 'tools', 'cards', 'invest', 'market', 'goals', 'answers', 'mango', 'app'].map(f => 'js/' + f + '.js')];
+const CACHE = 'buhorro-7';
+const SHELL = ['./', 'manifest.webmanifest', 'css/app.css', 'css/monedas.css', 'img/icono.svg', 'vendor/supabase.js', 'data/cotizaciones.json', 'data/precios.json', 'data/indices.json',
+  ...['config', 'format', 'brand', 'categories', 'store', 'remote', 'rates', 'credits', 'rent', 'tools', 'cards', 'invest', 'market', 'map', 'goals', 'answers', 'mango', 'app'].map(f => 'js/' + f + '.js')];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => {}))))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k.startsWith('buhorro-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

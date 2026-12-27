@@ -19,6 +19,7 @@ function findPapers(list, text, max = 40) {
 }
 
 function makeMarket({ $, S, write, store }) {
+  const map = makeMap({ $, S });
   let chosen = null; // la pestaña que tocó; si no tocó ninguna depende de si sigue algo
   const price = x => SIGN[x.cur] + '\u00a0' + x.p.toLocaleString('es-AR', { minimumFractionDigits: x.p % 1 ? 2 : 0, maximumFractionDigits: x.p < 10 ? 3 : 2 });
   const short = iso => +iso.slice(8, 10) + '/' + +iso.slice(5, 7);
@@ -33,7 +34,7 @@ function makeMarket({ $, S, write, store }) {
     $('sum').innerHTML = '<p class="lead">Dólar MEP</p><p class="big' + (big.length > 12 ? ' l' : '') + '">' + big + '</p><p class="vs">' + [move(r.mep), short(isoDay(new Date(r.mep.at)))].filter(Boolean).join(' · ') + '</p>' +
       '<div class="two"><p>Oficial<b>' + p(r.oficial.venta) + '</b>' + [move(r.oficial), short(isoDay(new Date(r.oficial.at)))].filter(Boolean).join(' · ') + '</p><p>Diferencia<b>' + ((r.mep.venta / r.oficial.venta - 1) * 100).toLocaleString('es-AR', { maximumFractionDigits: 1 }) + '%</b>entre MEP y oficial</p></div>';
   }
-  function render() { hero(); list(); }
+  function render() { hero(); map.render(); list(); }
   function list() {
     const all = S.market, own = all ? mine() : [], fav = S.fav.filter(s => all?.[s]);
     const tabs = [['seguidos', 'Seguidos'], ['acciones', 'Acciones'], ['cedears', 'CEDEARs'], ['bonos', 'Bonos']];

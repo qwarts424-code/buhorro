@@ -198,9 +198,9 @@ form.flat .seg button{padding:4px 8px;line-height:1.25}
 #yKey p{margin:0 0 6px;font-weight:600}
 #yKey div{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
 #yKey i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:8px}#yKey .put{background:var(--put)}#yKey .won{background:var(--won)}
-#yTable{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
-#yTable th,#yTable td{padding:8px 0;text-align:right;border-bottom:1px solid var(--rule)}
-#yTable th{color:var(--dim);font-weight:500}#yTable :is(th,td):first-child{text-align:left}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{padding:8px 0;text-align:right;border-bottom:1px solid var(--rule)}
+.tbl th{color:var(--dim);font-weight:500}.tbl :is(th,td):first-child{text-align:left}
 @media(max-width:350px){#tTools{padding:0 9px;font-size:13px;flex:none}#tTools svg{display:none}.brand{font-size:17px;gap:7px}.hero .subs button{font-size:14px}}
 .hero .subs button{flex:auto}
 .xsum{margin:10px 0 4px}
@@ -211,3 +211,13 @@ form.flat .seg button{padding:4px 8px;line-height:1.25}
 .xr small.up{color:var(--in);font-weight:600}.xr small.down{color:var(--red);font-weight:600}
 #xTabs{gap:6px;flex-wrap:nowrap}#xTabs button{flex:auto;padding:0 4px;font-size:15px}
 nav a{white-space:nowrap}@media(max-width:350px){nav a{font-size:12px}#xTabs button{font-size:14px}}
+#hTabs{margin-top:12px}
+.hinfo{margin:12px 0 8px;min-height:2.9em}
+#hMap{position:relative;width:100%}
+#hMap button{position:absolute;min-height:0;padding:0;overflow:hidden;display:grid;align-content:center;justify-items:center;color:#fff;line-height:1.15;border-radius:3px;white-space:nowrap}
+#hMap b{font-weight:800}#hMap span{font-weight:500}
+#hMap [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:-1px;z-index:1}
+#hKey{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--dim);margin:10px 0}
+#hKey i{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,#c6201a,#5b6370,#007a3d)}
+#hNote{margin-top:0}
+.tbl .up{color:var(--in);font-weight:600}.tbl .down{color:var(--red);font-weight:600}

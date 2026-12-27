@@ -77,11 +77,19 @@
     <div id="yOut" hidden>
       <div id="yKey" aria-live="polite"></div>
       <div id="yChart"></div>
-      <details><summary>Ver año por año</summary><table id="yTable"></table></details>
+      <details><summary>Ver año por año</summary><table id="yTable" class="tbl"></table></details>
     </div>
     <p id="yNote" class="hint rfoot"></p>
   </section>
   <section id="vMkt" class="in view" hidden>
+    <h2>Cómo se movió cada índice</h2>
+    <div class="seg wide" id="hTabs" role="group" aria-label="Índice"></div>
+    <p id="hInfo" class="hinfo" role="status"></p>
+    <div id="hMap" role="group" aria-label="Mapa de acciones"></div>
+    <p id="hKey"><span>−3% o más</span><i></i><span>+3% o más</span></p>
+    <p id="hNote" class="hint"></p>
+    <details id="hMore"><summary>Ver como lista</summary><table id="hTable" class="tbl"></table></details>
+    <h2 class="gap">Precios</h2>
     <input id="xQ" type="search" placeholder="Buscar por nombre o código" aria-label="Buscar un papel" autocomplete="off">
     <div class="chips" id="xTabs" role="group" aria-label="Qué mostrar"></div>
     <p id="xSum" class="hint xsum" role="status"></p>
@@ -371,6 +379,7 @@
 <script src="js/cards.js"></script>
 <script src="js/invest.js"></script>
 <script src="js/market.js"></script>
+<script src="js/map.js"></script>
 <script src="js/goals.js"></script>
 <script src="js/answers.js"></script>
 <script src="js/mango.js"></script>
