@@ -86,8 +86,10 @@ async function prices(name, fn) {
 for (const [name, per] of [['arg_stocks', 1], ['arg_cedears', 1], ['arg_bonds', 100]])
   await prices(name, async () => {
     const raw = (await get('https://data912.com/live/' + name)).filter(x => typeof x.symbol === 'string' && good(x.c)), by = Object.fromEntries(raw.map(x => [x.symbol, x.c]));
-    // AL30D es AL30 en dólares; YPFD o AMD terminan en D pero son otros papeles, en pesos
-    const usd = s => s.endsWith('D') && by[s.slice(0, -1)] > by[s] * 200;
+    // AL30D y AL30C son AL30 en dólares; YPFD o AMD terminan en D pero son otros papeles, en pesos.
+    // Si el nombre base cambia (TGSUD es TGSU2) no hay con qué comparar y decide el precio: ningún papel en pesos terminado en D o C vale tan poco.
+    const low = per === 100 ? 200 : 10;
+    const usd = s => /[DC]$/.test(s) && (by[s.slice(0, -1).replace(/\.$/, '')] > by[s] * 200 || by[s] < low);
     return Object.fromEntries(raw.map(x => [x.symbol, { p: x.c, per, cur: usd(x.symbol) ? 'USD' : 'ARS', at: market }]));
   });
 await prices('fondos', async () => {
