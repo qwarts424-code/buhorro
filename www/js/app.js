@@ -1,7 +1,7 @@
 {
 const $ = id => document.getElementById(id);
-const S = { movs: [], cats: [], creds: [], cards: [], inv: [], goals: [], saves: [], prices: {}, cfg: {}, rent: null, rates: null, idx: {}, loaded: false, view: 'resumen', ym: today().slice(0, 7), cur: 'ARS', cat: null, q: '' };
-const GROUPS = [[['tarjetas', 'Tarjetas'], ['creditos', 'Créditos']], [['metas', 'Metas'], ['inversiones', 'Inversiones'], ['cambio', 'Cambio']], [['calculadora', 'Calculadora'], ['interes', 'Interés'], ['alquiler', 'Alquiler']]];
+const S = { movs: [], cats: [], creds: [], cards: [], inv: [], goals: [], saves: [], prices: {}, cfg: {}, rent: null, fav: [], rates: null, idx: {}, loaded: false, view: 'resumen', ym: today().slice(0, 7), cur: 'ARS', cat: null, q: '' };
+const GROUPS = [[['tarjetas', 'Tarjetas'], ['creditos', 'Créditos']], [['metas', 'Metas'], ['inversiones', 'Inversiones'], ['mercado', 'Mercado'], ['cambio', 'Cambio']], [['calculadora', 'Calculadora'], ['interes', 'Interés'], ['alquiler', 'Alquiler']]];
 let F = null;           // formulario abierto
 let store = null;
 let downloads = null;
@@ -33,7 +33,7 @@ function render() {
   $('subs').hidden = !pair;
   if (pair) $('subs').innerHTML = pair.map(([h, n]) => '<button data-go="' + h + '" aria-pressed="' + (h === S.view) + '">' + n + '</button>').join('');
   for (const b of $('curSeg').children) b.setAttribute('aria-pressed', b.dataset.cur === S.cur);
-  for (const [t, v, n] of [['tResumen', 'vResumen', 'resumen'], ['tMovs', 'vMovs', 'movimientos'], ['tPagar', 'vCards', 'tarjetas'], ['tPagar', 'vCred', 'creditos'], ['tTools', 'vCalc', 'calculadora'], ['tTools', 'vGrow', 'interes'], ['tTools', 'vRent', 'alquiler'], ['tAhorro', 'vMetas', 'metas'], ['tAhorro', 'vInv', 'inversiones'], ['tAhorro', 'vCambio', 'cambio']]) {
+  for (const [t, v, n] of [['tResumen', 'vResumen', 'resumen'], ['tMovs', 'vMovs', 'movimientos'], ['tPagar', 'vCards', 'tarjetas'], ['tPagar', 'vCred', 'creditos'], ['tTools', 'vCalc', 'calculadora'], ['tTools', 'vGrow', 'interes'], ['tTools', 'vRent', 'alquiler'], ['tAhorro', 'vMetas', 'metas'], ['tAhorro', 'vInv', 'inversiones'], ['tAhorro', 'vMkt', 'mercado'], ['tAhorro', 'vCambio', 'cambio']]) {
     $(v).hidden = S.view !== n;
     if (S.view === n || pair?.some(([h]) => h === n)) $(t).setAttribute('aria-current', 'page'); else $(t).removeAttribute('aria-current');
   }
@@ -41,6 +41,7 @@ function render() {
   $('add').disabled = !S.loaded;
   $('csv').hidden = !downloads || !S.movs.length;
   if (S.view === 'cambio') return fx.render();
+  if (S.view === 'mercado') return mkt.render();
   if (S.view === 'calculadora' || S.view === 'interes') return tools.render();
   const own = { creditos: credits, tarjetas: cards, inversiones: invest, metas: goals, alquiler: rent }[S.view];
   if (own && S.loaded) return own.render();
@@ -335,7 +336,7 @@ $('hideCat').onclick = () => {
 };
 
 /* ---------- navegación ---------- */
-const VIEWS = ['resumen', 'movimientos', 'creditos', 'cambio', 'tarjetas', 'inversiones', 'metas', 'alquiler', 'calculadora', 'interes'];
+const VIEWS = ['resumen', 'movimientos', 'creditos', 'cambio', 'tarjetas', 'inversiones', 'metas', 'alquiler', 'calculadora', 'interes', 'mercado'];
 $('tTools').onclick = () => { location.hash = 'calculadora'; };
 $('subs').onclick = e => { if (e.target.dataset.go) location.hash = e.target.dataset.go; };
 const go = () => { const h = location.hash.slice(1); S.view = VIEWS.includes(h) ? h : 'resumen'; if (S.view !== 'movimientos') S.cat = null; render(); $('main').scrollTop = 0; };
@@ -370,7 +371,7 @@ ro.observe($('main'));
 
 const ctx = { $, S, write, typeAmount, openForm, editMov, bars, render, store: () => store };
 ctx.owlSays = t => '<aside class="mango">' + owl() + '<div class="say"><p>' + esc(t) + '</p><div class="acts"></div></div></aside>';
-const goals = makeGoals(ctx), credits = makeCredits(ctx), cards = makeCards(ctx), invest = makeInvest(ctx), fx = makeRates(ctx), rent = makeRent(ctx), tools = makeTools(ctx), mango = makeMango(ctx);
+const goals = makeGoals(ctx), credits = makeCredits(ctx), cards = makeCards(ctx), invest = makeInvest(ctx), fx = makeRates(ctx), rent = makeRent(ctx), tools = makeTools(ctx), mkt = makeMarket(ctx), mango = makeMango(ctx);
 $('mT').textContent = MASCOT;
 
 // Precios de todo el mercado: un código que no figura no existe.
@@ -390,6 +391,7 @@ async function start(was) {
       S.goals = gs.filter(goals.ok);
       S.saves = saves.filter(goals.okSave);
       S.cfg = cfg.find(c => c.id === 'cambio') || {};
+      S.fav = (cfg.find(c => c.id === 'mercado')?.fav || []).filter(s => typeof s === 'string');
       S.rent = cfg.find(c => c.id === 'alquiler') || null;
       S.prices = market() || cfg.find(c => c.id === 'precios')?.list || {};
       const first = !S.loaded;
@@ -401,7 +403,7 @@ async function start(was) {
       if (first && was?.card) cards.open(was.card, F && (id => { if (F) { F.pay = 'card'; F.card = id; renderPay(); } }));
       else if (F && !$('sheet').contains(document.activeElement)) renderForm();
     },
-    rates(r) { S.rates = r; if (S.view === 'cambio') render(); },
+    rates(r) { S.rates = r; if (['cambio', 'mercado'].includes(S.view)) render(); },
     indices(x) { S.idx = x; if (['creditos', 'alquiler', 'resumen'].includes(S.view)) render(); },
     prices(l) { S.market = l; S.prices = market(); if (S.loaded) render(); },
     problem(t) { $('notice').textContent = t || ''; $('notice').hidden = !t; }

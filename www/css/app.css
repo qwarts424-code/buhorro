@@ -202,3 +202,12 @@ form.flat .seg button{padding:4px 8px;line-height:1.25}
 #yTable th,#yTable td{padding:8px 0;text-align:right;border-bottom:1px solid var(--rule)}
 #yTable th{color:var(--dim);font-weight:500}#yTable :is(th,td):first-child{text-align:left}
 @media(max-width:350px){#tTools{padding:0 9px;font-size:13px;flex:none}#tTools svg{display:none}.brand{font-size:17px;gap:7px}.hero .subs button{font-size:14px}}
+.hero .subs button{flex:auto}
+.xsum{margin:10px 0 4px}
+.xr{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px;align-items:center;min-height:64px;border-bottom:1px solid var(--rule)}
+.xr .ic{margin-left:-10px;color:var(--dim)}.xr .ic[aria-pressed=true]{color:light-dark(#b85f00,#ffa21f)}.xr .ic[aria-pressed=true] path{fill:currentColor}
+.xr b{display:block;font-weight:600;overflow-wrap:anywhere}.xr small{display:block;color:var(--dim);font-size:14px}
+.xr div:last-child{text-align:right;white-space:nowrap}
+.xr small.up{color:var(--in);font-weight:600}.xr small.down{color:var(--red);font-weight:600}
+#xTabs{gap:6px;flex-wrap:nowrap}#xTabs button{flex:auto;padding:0 4px;font-size:15px}
+nav a{white-space:nowrap}@media(max-width:350px){nav a{font-size:12px}#xTabs button{font-size:14px}}

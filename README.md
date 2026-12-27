@@ -10,6 +10,7 @@ App de finanzas personales. Un solo código web (`www/`), sin paso de compilaci�
 - `js/credits.js`: créditos en cuotas, en pesos, dólares o UVA (`uva: true`, cuota y préstamo en centésimos de UVA). Cada cuota pagada es un gasto con `credit`.
 - `js/rent.js`: calculadora de alquileres (IPC, ICL o porcentaje fijo). El contrato se guarda en `cfg/alquiler`.
 - `js/tools.js`: sección Herramientas (calculadora e interés compuesto; la de alquileres está en `rent.js`). El promedio del S&P 500 está en `SP500`, con su fuente: actualizarlo una vez por año.
+- `js/market.js`: panel de mercado. Las listas de papeles están ahí; los precios y la variación del día (`d`, en %) salen de `data/precios.json`. Los que la persona sigue van en `cfg/mercado`.
 - `js/cards.js`: tarjetas. Una compra es un gasto con `card` y `fees`; cuenta entera en el Resumen el día de la compra y por cuota en el resumen de la tarjeta.
 - `js/invest.js`: inversiones. Con código y cantidad el valor sale de `cfg/precios` (acciones, CEDEARs y bonos de data912; fondos de ArgentinaDatos), que carga la tarea diaria. El resto se carga a mano; el plazo fijo se calcula con la TNA.
 - `js/goals.js`: metas de ahorro y lo que dice Mango sobre ellas.

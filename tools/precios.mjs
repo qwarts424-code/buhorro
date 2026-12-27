@@ -33,7 +33,10 @@ for (const [key, url] of [['oficial', 'https://dolarapi.com/v1/dolares/oficial']
     const d = await get(url);
     need(good(d.compra) && good(d.venta) && d.compra <= d.venta && !isNaN(Date.parse(d.fechaActualizacion)), 'respuesta rara');
     settle(key, fx.latest[key]?.venta, d.venta);
-    fx.latest[key] = { compra: d.compra, venta: d.venta, at: d.fechaActualizacion };
+    // prev: la última venta de un día anterior, para mostrar cuánto se movió
+    const was = fx.latest[key], day = iso => new Date(Date.parse(iso) - 3 * 36e5).toISOString().slice(0, 10);
+    const prev = !was ? undefined : day(was.at) < day(d.fechaActualizacion) ? was.venta : was.prev;
+    fx.latest[key] = { compra: d.compra, venta: d.venta, at: d.fechaActualizacion, prev };
   });
 await part('monedas', async () => {
   const d = await get('https://open.er-api.com/v6/latest/USD');
@@ -71,7 +74,12 @@ await writeFile(new URL('cotizaciones.json', DIR), JSON.stringify(fx));
 
 const old = await load('precios.json', { list: {}, src: {} }), list = {}, src = { ...old.src };
 const wd = new Date(today + 'T12:00:00Z');
-while ([0, 6].includes(wd.getUTCDay())) wd.setUTCDate(wd.getUTCDate() - 1);
+const off = new Set();
+await part('feriados', async () => {
+  for (const y of new Set([+today.slice(0, 4), +new Date(now - 10 * 864e5).toISOString().slice(0, 4)]))
+    for (const f of await get('https://api.argentinadatos.com/v1/feriados/' + y)) off.add(f.fecha);
+});
+while ([0, 6].includes(wd.getUTCDay()) || off.has(wd.toISOString().slice(0, 10))) wd.setUTCDate(wd.getUTCDate() - 1);
 const market = wd.toISOString().slice(0, 10);
 async function prices(name, fn) {
   let l = null;
@@ -79,7 +87,7 @@ async function prices(name, fn) {
   if (l) {
     // en un feriado llegan los precios de la rueda anterior: se conserva su fecha
     const was = Object.keys(l).filter(k => old.list[k] && src[k] === name), same = was.filter(k => old.list[k].p === l[k].p);
-    if (name !== 'fondos' && was.length > 20 && same.length > was.length * .97) for (const k of same) l[k].at = old.list[k].at;
+    if (name !== 'fondos' && was.length > 20 && same.length > was.length * .97) for (const k of same) if (old.list[k].at < l[k].at) l[k].at = old.list[k].at;
   } else l = Object.fromEntries(Object.entries(old.list).filter(([k]) => src[k] === name));
   for (const k in l) { list[k] = l[k]; src[k] = name; }
 }
@@ -90,7 +98,7 @@ for (const [name, per] of [['arg_stocks', 1], ['arg_cedears', 1], ['arg_bonds', 
     // Si el nombre base cambia (TGSUD es TGSU2) no hay con qué comparar y decide el precio: ningún papel en pesos terminado en D o C vale tan poco.
     const low = per === 100 ? 200 : 10;
     const usd = s => /[DC]$/.test(s) && (by[s.slice(0, -1).replace(/\.$/, '')] > by[s] * 200 || by[s] < low);
-    return Object.fromEntries(raw.map(x => [x.symbol, { p: x.c, per, cur: usd(x.symbol) ? 'USD' : 'ARS', at: market }]));
+    return Object.fromEntries(raw.map(x => [x.symbol, { p: x.c, per, cur: usd(x.symbol) ? 'USD' : 'ARS', at: market, ...(typeof x.pct_change === 'number' && Math.abs(x.pct_change) < 60 && { d: x.pct_change }) }]));
   });
 await prices('fondos', async () => {
   const l = {};
