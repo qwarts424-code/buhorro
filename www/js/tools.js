@@ -160,19 +160,25 @@ function makeTools({ $, S, typeAmount }) {
     const r = c => money(Math.round(c / 100) * 100, cur);
     $('yTable').innerHTML = '<tr><th scope="col">Año</th><th scope="col">Pusiste</th><th scope="col">Tendrías</th></tr>' + rows.slice(1).map((o, i) => '<tr><td>' + (i + 1) + '</td><td>' + r(o.put) + '</td><td>' + r(o.total) + '</td></tr>').join('');
   }
+  // las barras suben desde cero, y si cambiás un dato pasan de la altura vieja a la nueva
   function chart() {
-    const W = Math.max(280, $('yChart').clientWidth || 320), H = 170, n = rows.length - 1, top = rows[n].total || 1, k = at ?? n, o = rows[k];
+    const top = rows[rows.length - 1].total || 1;
+    motion.run('grow', rows.slice(1).flatMap(o => [o.put / top, o.total / top]), v => v.length === 2 * (rows.length - 1) && columns(rows.map((o, i) => i ? { put: v[2 * i - 2] * top, total: v[2 * i - 1] * top } : o)), { ms: 900, stagger: .6 });
+    const k = at ?? rows.length - 1, o = rows[k], r = c => money(Math.round(c / 100) * 100, cur);
+    $('yKey').innerHTML = '<p>Año ' + k + '</p><div><span><i class="put"></i>Pusiste</span><b>' + r(o.put) + '</b></div><div><span><i class="won"></i>Ganaste</span><b>' + r(o.total - o.put) + '</b></div>';
+  }
+  function columns(now) {
+    const all = rows;
+    const W = Math.max(280, $('yChart').clientWidth || 320), H = 170, n = rows.length - 1, top = all[n].total || 1;
     const step = W / n, w = Math.max(2, Math.min(24, step - 2)), y = c => c / top * (H - 4);
     // columna redondeada solo arriba
     const col = (x, y0, h, c, dim) => h < .5 ? '' : '<path class="' + c + '"' + (dim ? ' opacity=".45"' : '') + ' d="M' + x + ' ' + y0 + 'v' + -Math.max(0, h - 3) + 'q0-3 3-3h' + (w - 6) + 'q3 0 3 3v' + Math.max(0, h - 3) + 'z"/>';
     const flat = (x, y0, h, c, dim) => '<rect class="' + c + '"' + (dim ? ' opacity=".45"' : '') + ' x="' + x + '" y="' + (y0 - h) + '" width="' + w + '" height="' + h + '"/>';
     $('yChart').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + (H + 22) + '" width="' + W + '" height="' + (H + 22) + '" role="img" aria-label="Lo que pusiste y lo que ganaste, año por año">' +
-      rows.slice(1).map((v, i) => {
+      now.slice(1).map((v, i) => {
         const x = i * step + (step - w) / 2, a = y(v.put), g = y(v.total) - a, dim = at !== null && at !== i + 1;
         return (g > 3 ? flat(x, H, a, 'put', dim) : (w > 7 ? col : flat)(x, H, a, 'put', dim)) + (g > 3 ? (w > 7 ? col : flat)(x, H - a - 2, g - 2, 'won', dim) : '');
       }).join('') + '<line x1="0" x2="' + W + '" y1="' + H + '" y2="' + H + '"/><text x="0" y="' + (H + 17) + '">Año 1</text>' + (n > 1 ? '<text x="' + W + '" y="' + (H + 17) + '" text-anchor="end">Año ' + n + '</text>' : '') + '</svg>';
-    const r = c => money(Math.round(c / 100) * 100, cur);
-    $('yKey').innerHTML = '<p>Año ' + k + '</p><div><span><i class="put"></i>Pusiste</span><b>' + r(o.put) + '</b></div><div><span><i class="won"></i>Ganaste</span><b>' + r(o.total - o.put) + '</b></div>';
   }
   const point = e => { if (!rows.length) return; const b = $('yChart').getBoundingClientRect(); at = Math.max(1, Math.min(rows.length - 1, Math.ceil((e.clientX - b.left) / b.width * (rows.length - 1)))); chart(); };
   $('yChart').onpointerdown = $('yChart').onpointermove = point;

@@ -18,6 +18,7 @@ App de finanzas personales. Un solo código web (`www/`), sin paso de compilaci�
 - `js/goals.js`: metas de ahorro y lo que dice Mango sobre ellas.
 - `js/rates.js`: conversor y cotizaciones. En claude.ai lee el documento `rates/latest`; afuera consulta DolarApi y ExchangeRate-API. UVA, ICL e IPC: documento `rates/indices` en claude.ai; afuera, API del BCRA (variables 31 y 40) y datos.gob.ar. Falta probar en la app empaquetada que esas API respondan desde el celular.
 - `js/config.js`: dirección y clave pública de Supabase. Vacío: sin cuentas, guarda en el dispositivo.
+- `js/motion.js`: números que cuentan y barras que crecen desde lo último que se vio. `js/glass.js`: cápsula de cristal de los menús (`.seg` y `nav`).
 - `js/remote.js`: login con invitación, guardado con copia local y cambios en espera sin señal, cuenta, instalación y bienvenida. `vendor/supabase.js` es supabase-js 2.121.0.
 - `sw.js`, `manifest.webmanifest`: instalación y uso sin señal. Al agregar un archivo a `www/`, sumarlo a la lista de `sw.js`.
 - `js/answers.js`: respuestas de Mango a preguntas comunes, calculadas en el dispositivo y sin IA. Si no entiende devuelve `null`. `suggest()` elige las preguntas parecidas que se ofrecen para tocar; cada una de `QUESTIONS` tiene que tener respuesta siempre.

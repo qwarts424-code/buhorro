@@ -67,6 +67,12 @@ function makeMap({ $, S, live }) {
       return '<button type="button" data-paper="' + esc(o.s) + '" aria-pressed="' + (open === o.s) + '" aria-label="' + esc(o.n) + ', ' + movePct(o.d) + ', pesa ' + pct(o.w) + '" style="left:' + b.x.toFixed(1) + 'px;top:' + b.y.toFixed(1) + 'px;width:' + w.toFixed(1) + 'px;height:' + h.toFixed(1) + 'px;background:' + moveColor(o.d) + '">' +
         (two ? '<b style="font-size:' + fs.toFixed(1) + 'px">' + esc(o.s) + '</b><span style="font-size:' + Math.max(8, Math.min(15, fs * .68, (w - 4) / (movePct(o.d).length * .6))).toFixed(1) + 'px">' + movePct(o.d) + '</span>' : one >= 8 ? '<b style="font-size:' + Math.min(12, one).toFixed(1) + 'px">' + esc(o.s) + '</b>' : '') + '</button>';
     }).join('');
+    // los cuadros aparecen creciendo, de la acción más grande a la más chica
+    const tiles = [...$('hMap').children];
+    motion.run('map' + which, tiles.map(() => 1), v => {
+      if (!tiles[0]?.isConnected) return false;
+      tiles.forEach((b, i) => { b.style.transform = v[i] === 1 ? '' : 'scale(' + (.5 + v[i] / 2) + ')'; b.style.opacity = v[i] === 1 ? '' : v[i]; });
+    }, { ms: 1000, stagger: 1.2 });
     info(x);
     const rest = x.of - x.list.length, sum = x.list.reduce((a, o) => a + o.w, 0);
     $('hNote').textContent = (which === 'merval' ? 'Pesos de MSCI al ' + enDate(x.asOf) + ': los de las 10 más grandes son oficiales y los otros 9, estimados.' :

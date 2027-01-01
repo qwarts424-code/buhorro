@@ -82,42 +82,55 @@ function renderHero(now) {
       html += '<svg id="chart" role="img" aria-label="Gasto acumulado día por día. Total ' + total + '"></svg><div class="legend" id="legend"></div>';
     }
     const kept = setAside(S.saves, S.goals, S.cur, S.ym), put = invested(S.inv, S.cur, S.ym), rest = got - spent - kept - put;
+    // lo más importante después del total: cuánto queda y para cuánto alcanza
+    const days = S.ym === now ? daysIn(now) - +today().slice(8) + 1 : 0, each = days > 1 ? Math.floor(rest / days / 1e4) * 1e4 : 0;
+    html += '<div class="left' + (rest < 0 ? ' short' : '') + '"><p>' + (rest >= 0 ? 'Te queda' : 'Te falta cubrir') + '</p><b>' + money(Math.abs(rest), S.cur) + '</b>' + (each > 0 ? '<small>Alcanza para unos ' + money(each, S.cur) + ' por día</small>' : '') + '</div>';
     html += '<div class="two"><p>Entró<b>' + money(got, S.cur) + '</b></p>' +
       (kept ? '<p>' + (kept > 0 ? 'Ahorraste' : 'Sacaste del ahorro') + '<b>' + money(Math.abs(kept), S.cur) + '</b></p>' : '') +
-      (put ? '<p>' + (put > 0 ? 'Invertiste' : 'Volvió de inversiones') + '<b>' + money(Math.abs(put), S.cur) + '</b></p>' : '') +
-      '<p>' + (rest >= 0 ? 'Te queda' : 'Te falta cubrir') + '<b>' + money(Math.abs(rest), S.cur) + '</b></p></div>';
+      (put ? '<p>' + (put > 0 ? 'Invertiste' : 'Volvió de inversiones') + '<b>' + money(Math.abs(put), S.cur) + '</b></p>' : '') + '</div>';
     $('sum').innerHTML = html;
     if ($('chart')) drawChart(out, prev, pm, now);
   } else $('sum').innerHTML = html;
 }
 
 function drawChart(out, prev, pm, now) {
-  const svg = $('chart'), W = svg.clientWidth, H = 150, B = 22, T = 10, X = 8;
+  const svg = $('chart'), W = svg.clientWidth, H = 118, B = 22, T = 10, X = 8;
   const n = daysIn(S.ym), a = running(out, n);
   const last = S.ym === now ? Math.max(+today().slice(8), ...out.map(m => +m.date.slice(8))) : n;
   const p = running(prev, daysIn(pm)), hasPrev = prev.length > 0;
   const max = Math.max(a[n], hasPrev ? p.at(-1) : 0, 1);
   const x = d => X + (d - 1) / 30 * (W - 2 * X), y = v => T + (1 - v / max) * (H - B - T);
   const line = (r, to) => r.slice(1, to + 1).map((v, i) => (i ? 'L' : 'M') + x(i + 1).toFixed(1) + ' ' + y(v).toFixed(1)).join('');
-  const own = line(a, last);
+  // cada día sube desde la base, de izquierda a derecha; al cargar un gasto, la curva pasa de la forma vieja a la nueva
+  const pad32 = r => Array.from({ length: 32 }, (_, d) => (r[Math.min(d, r.length - 1)] || 0) / max);
+  let day = last, grown = a;
   svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
   svg.innerHTML =
     '<path d="M0 ' + (H - B) + 'H' + W + '" stroke="#fff" stroke-opacity=".35" stroke-width="1"/>' +
-    '<path d="' + own + 'L' + x(last) + ' ' + (H - B) + 'L' + x(1) + ' ' + (H - B) + 'Z" fill="#fff" fill-opacity=".14" stroke="none"/>' +
-    (hasPrev ? '<path d="' + line(p, p.length - 1) + '" stroke="#fff" stroke-opacity=".75" stroke-dasharray="2 5"/>' : '') +
-    '<path d="' + own + '" stroke="#fff" stroke-width="3"/>' +
+    '<path id="cFill" fill="#fff" fill-opacity=".14" stroke="none"/>' +
+    (hasPrev ? '<path id="cPrev" stroke="#fff" stroke-opacity=".75" stroke-dasharray="2 5"/>' : '') +
+    '<path id="cOwn" stroke="#fff" stroke-width="3"/>' +
     '<path id="hair" stroke="#fff" stroke-width="1"/><circle id="dot" r="6" fill="#fff" stroke="none"/>' +
     [1, 10, 20, n].map(d => '<text y="' + (H - 4) + '" x="' + x(d) + '" text-anchor="' + (d === 1 ? 'start' : d === n ? 'end' : 'middle') + '">' + d + '</text>').join('');
+  const point = d => { day = d; $('dot').setAttribute('cx', x(d)); $('dot').setAttribute('cy', y(grown[d])); };
+  motion.run('chart', [...pad32(a), ...pad32(p)], v => {
+    if (!svg.isConnected || svg !== $('chart')) return false;
+    grown = v.slice(0, 32).map(o => o * max);
+    const own = line(grown, last);
+    $('cOwn').setAttribute('d', own); $('cFill').setAttribute('d', own + 'L' + x(last) + ' ' + (H - B) + 'L' + x(1) + ' ' + (H - B) + 'Z');
+    if (hasPrev) $('cPrev').setAttribute('d', line(v.slice(32).map(o => o * max), p.length - 1));
+    point(day);
+  }, { ms: 1100, stagger: .5 });
   const rest = () => {
     $('hair').setAttribute('d', '');
-    $('dot').setAttribute('cx', x(last)); $('dot').setAttribute('cy', y(a[last]));
+    point(last);
     $('legend').innerHTML = '<span><i></i>' + cap(monthOf(S.ym)) + '</span>' + (hasPrev ? '<span><i class="p"></i>' + cap(monthOf(pm)) + '</span>' : '');
   };
   svg.onpointermove = svg.onpointerdown = e => {
     const f = (e.clientX - svg.getBoundingClientRect().left - X) / (W - 2 * X);
     const d = Math.max(1, Math.min(last, Math.round(f * 30) + 1));
     $('hair').setAttribute('d', 'M' + x(d) + ' ' + T + 'V' + (H - B));
-    $('dot').setAttribute('cx', x(d)); $('dot').setAttribute('cy', y(a[d]));
+    point(d);
     $('legend').textContent = 'Hasta el ' + d + ': ' + money(a[d], S.cur) + (hasPrev ? ' (' + monthOf(pm) + ': ' + money(p[Math.min(d, p.length - 1)], S.cur) + ')' : '');
   };
   svg.onpointerleave = svg.onpointercancel = rest;
@@ -127,11 +140,14 @@ function drawChart(out, prev, pm, now) {
 function renderCats() {
   const v = $('vResumen');
   if (!S.loaded) { v.innerHTML = ''; return; }
-  const tip = mango.card(!!reminder()), out = pick(S.ym, 'gasto');
+  const can = '<section class="do" aria-label="Qué podés hacer"><div class="main"><button class="primary" data-new="gasto">' + icon('M12 19V5M6 11l6-6 6 6') + 'Cargar gasto</button><button class="soft" data-new="ingreso">' + icon('M12 5v14M6 13l6 6 6-6') + 'Cargar ingreso</button></div><div class="more">' +
+    [['metas', 'Ahorrar', 'M12 3v18M17 7H9.500a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6'], ['tarjetas', 'Pagar', 'M3 6h18v12H3zM3 10h18M7 14h4'], ['cambio', 'Convertir', 'M4 8h15l-4-4M20 16H5l4 4'], ['mercado', 'Mercado', 'M4 17l6-6 4 4 6-8M15 7h5v5']]
+      .map(([h, n, d]) => '<button data-to="' + h + '"><span class="cat">' + icon(d) + '</span>' + n + '</button>').join('') + '</div></section>';
+  const tip = can + mango.card(!!reminder()), out = pick(S.ym, 'gasto');
   if (!out.length) {
     v.innerHTML = tip + '<div class="empty"><h2>' + (S.movs.length ? 'No hay gastos en ' + monthOf(S.ym) : 'Cargá tu primer gasto') + '</h2><p>' +
       (S.movs.length ? 'Cuando cargues uno, acá vas a ver en qué se fue la plata.' : 'Poné el monto, elegí en qué fue y listo. Acá vas a ver en qué se va la plata cada mes.') +
-      '</p><button class="primary" data-new>Cargar un gasto</button></div>';
+      '</p></div>';
     return;
   }
   v.innerHTML = tip + '<h2>En qué se fue</h2>' + bars(out, S.cur, 'gasto');
@@ -346,7 +362,9 @@ $('next').onclick = () => { S.ym = shiftMonth(S.ym, 1); render(); };
 $('curSeg').onclick = e => { if (e.target.dataset.cur) { S.cur = e.target.dataset.cur; render(); } };
 $('add').onclick = () => openForm(blank());
 $('vResumen').onclick = e => {
-  if (e.target.closest('[data-new]')) return openForm(blank());
+  const add = e.target.closest('[data-new]'), to = e.target.closest('[data-to]');
+  if (add) return openForm({ ...blank(), type: add.dataset.new });
+  if (to) { location.hash = to.dataset.to; return; }
   if (e.target.closest('[data-tip]')) { mango.next(); return renderCats(); }
   if (e.target.closest('[data-ask]')) return mango.open();
   const b = e.target.closest('[data-cat]');
