@@ -107,7 +107,7 @@ function makeTools({ $, S, typeAmount }) {
 
   function drawCalc() {
     let big = '0', small = ' ';
-    if (done !== null) { big = calcNum(done); small = showCalc(past[0].s) + ' ='; }
+    if (done !== null) { big = calcNum(done); small = showCalc(s) + ' ='; }
     else if (s) {
       big = showCalc(s) || '0';
       try { if (/\d.*[+\-*/^√%(]|√/.test(s)) small = '= ' + calcNum(calc(s.replace(/[+\-*/^(√]+$/, ''))); } catch {}
@@ -134,6 +134,14 @@ function makeTools({ $, S, typeAmount }) {
   }
   $('keys').onclick = e => { const b = e.target.closest('[data-key]'); if (b) key(b.dataset.key); };
   $('past').onclick = e => { const b = e.target.closest('[data-past]'); if (b) { s = asText(past[b.dataset.past].v); done = null; bad = ''; drawCalc(); $('main').scrollTop = 0; } };
+  // Al salir de la app se borra el historial. El teléfono no avisa si se cerró o si se pasó a otra:
+  // la cuenta en pantalla se conserva un minuto, por si se fue a mirar un número.
+  let left = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { left = Date.now(); past = []; }
+    else if (left && Date.now() - left > 60000) { s = ''; done = null; bad = ''; }
+    if (S.view === 'calculadora') drawCalc();
+  });
   addEventListener('keydown', e => {
     if (S.view !== 'calculadora' || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
     const k = { Enter: '=', '=': '=', Backspace: 'back', Escape: 'clear', Delete: 'clear', '.': ',', x: '*', X: '*' }[e.key] || e.key;
