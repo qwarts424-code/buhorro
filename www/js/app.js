@@ -398,6 +398,7 @@ const market = () => S.market && { ...Object.fromEntries(S.inv.filter(v => v.sym
 /* ---------- arranque ---------- */
 async function start(was) {
   if (was?.ym) { S.ym = was.ym; S.cur = was.cur; }
+  else if (demo.on) S.ym = demo.month();
   go();
   const s = openStore({
     data({ movs, cats, creds, cfg, cards: cs, inv, goals: gs, saves }) {
@@ -428,7 +429,7 @@ async function start(was) {
     problem(t) { $('notice').textContent = t || ''; $('notice').hidden = !t; }
   });
   store = await s;
-  if (store && BACKEND.url && !window.claude?.use) { mango.outside(); welcome(); }
+  if (store && BACKEND.url && !window.claude?.use) { mango.outside(); if (!demo.on) welcome(); }
   if (window.claude?.use) {
     claude.use('sample').then(f => { mango.use(f); render(); });
     claude.use('downloads').then(f => { downloads = f; render(); });

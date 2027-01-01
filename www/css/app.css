@@ -22,8 +22,8 @@ button svg,nav svg,.cat svg{width:24px;height:24px;display:block}
 /* brillo de tarjeta */
 .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(125deg,rgb(255 255 255/.17),rgb(255 255 255/.03) 38%,transparent 60%,rgb(255 255 255/.07))}
 .month{display:flex;align-items:center;margin-inline:-10px}
-.month h1{font-size:18px;font-weight:600;margin:0;min-width:8.4em;text-align:center}
-.month .seg{margin-left:auto}
+.month h1{font-size:18px;font-weight:600;margin:0;flex:0 1 8.4em;min-width:0;text-align:center}
+.month .seg{margin:0 10px 0 auto;flex:none}
 .seg{display:flex;padding:3px;border-radius:14px;background:var(--soft)}
 .seg button{border-radius:11px;padding:0 14px;font-weight:600;min-height:44px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -265,3 +265,13 @@ nav>.g-under{background:light-dark(rgb(0 0 0/.08),rgb(255 255 255/.15));box-shad
 .hero .seg.g>button{color:rgb(255 255 255/.76)}.hero .seg.g>button:is([aria-pressed=true],.near){color:#fff}
 nav>a{transition:color .2s}nav>a.near{color:var(--blue)}
 @media(prefers-reduced-transparency:reduce){nav{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* ejemplo y aviso de privacidad */
+#exBar{display:flex;align-items:center;gap:12px;padding:8px 20px;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.35}
+#exBar[hidden]{display:none}
+#exBar p{margin:0;flex:1}
+#exBar button{flex:none;font-weight:600;padding:0 14px;border-radius:12px;background:var(--bg);color:var(--ink)}
+.text.mid{justify-self:center;margin:0}
+.doc{display:grid;gap:12px;padding:20px 20px 28px}
+.doc h3{margin:8px 0 -6px;font-size:17px}
+.doc p,.doc ul{margin:0}.doc ul{padding-left:20px;display:grid;gap:6px}

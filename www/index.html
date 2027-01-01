@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="css/monedas.css">
 </head>
 <body>
+<aside id="exBar" aria-label="Ejemplo" hidden><p><b>Es un ejemplo.</b> Los datos son inventados y no se guarda nada.</p><button type="button" id="exOut">Salir</button></aside>
 <main id="main">
   <aside id="remind" aria-label="Recordatorio de ahorro" hidden></aside>
   <header class="hero">
@@ -333,9 +334,11 @@
     <label>Contraseña<input id="lPass" type="password"></label>
     <button type="button" id="lEye" class="text">Mostrar</button>
     <p id="lErr" class="err" role="alert" hidden></p>
+    <p id="lOk" class="hint" hidden>Al crear la cuenta aceptás el aviso de privacidad, incluido que tus datos se guarden en Brasil.</p>
     <button id="lGo" class="primary"></button>
     <button type="button" id="lSwap" class="soft"></button>
     <p id="lNote" class="hint"></p>
+    <button type="button" id="lPriv" class="text mid">Aviso de privacidad</button>
   </form>
 </div>
 <dialog id="aSheet" aria-labelledby="aT">
@@ -350,6 +353,8 @@
     <label>Contraseña nueva<input id="aPass" type="password" autocomplete="new-password"></label>
     <button class="soft">Cambiar contraseña</button>
     <p id="aMsg" class="hint" role="status" hidden></p>
+    <button type="button" id="aDemo" class="soft">Ver un ejemplo con datos inventados</button>
+    <button type="button" id="aPriv" class="soft">Aviso de privacidad</button>
     <button type="button" id="aOut" class="soft">Cerrar sesión</button>
     <button type="button" id="aDel" class="danger">Borrar mi cuenta</button>
   </form>
@@ -368,6 +373,40 @@
     <button type="button" id="dNo" class="soft">Cancelar</button>
     <button id="dGo" class="danger">Borrar para siempre</button>
   </form>
+</dialog>
+<dialog id="pSheet" aria-labelledby="pT">
+  <div class="doc">
+    <div class="top">
+      <h2 id="pT">Aviso de privacidad</h2>
+      <button type="button" id="pClose" class="ic" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <p>Cargar tus datos es voluntario. Solo se usan para que Buhorro te muestre tus cuentas. No se venden, no hay publicidad ni seguimiento.</p>
+    <h3>Qué se guarda</h3>
+    <ul>
+      <li>Tu mail y tu contraseña. La contraseña se guarda protegida: nadie puede leerla.</li>
+      <li>Lo que cargás: movimientos, tarjetas, créditos, metas, inversiones y preferencias. De las tarjetas, solo el nombre y las fechas: nunca pongas el número.</li>
+    </ul>
+    <p>Sin mail y contraseña no se puede crear la cuenta. Todo lo demás lo elegís vos.</p>
+    <h3>Dónde</h3>
+    <p>En una base de datos de Supabase, en Brasil, y en una copia dentro de tu teléfono para que ande sin señal. Brasil no figura en la lista argentina de países con protección adecuada. Por eso, al crear la cuenta te pedimos que lo aceptes.</p>
+    <h3>Quién puede verlo</h3>
+    <ul>
+      <li>En la app, solo vos.</li>
+      <li>La persona que administra Buhorro, que es quien responde por estos datos, podría entrar a la base.</li>
+      <li>Supabase, que presta el servicio donde se guardan.</li>
+    </ul>
+    <h3>Con quién se conecta la app</h3>
+    <p>Con GitHub, donde está publicada; con Google, por la tipografía; y con data912 y DolarApi, por los precios de Mercado. Como cualquier sitio, pueden ver tu conexión (la dirección IP), pero no reciben lo que cargás.</p>
+    <h3>Tus derechos</h3>
+    <ul>
+      <li>Ver y corregir tus datos, desde la app.</li>
+      <li>Borrarlos para siempre, con “Borrar mi cuenta”. Si entraste en otro teléfono, cerrá también la sesión ahí para quitar su copia.</li>
+      <li>Pedir una copia o hacer una consulta, escribiéndole a quien te invitó.</li>
+    </ul>
+    <p>La Agencia de Acceso a la Información Pública, órgano de control de la Ley 25.326, atiende las denuncias y los reclamos de quienes vean afectados sus derechos por incumplimientos de las normas de protección de datos personales.</p>
+    <p class="hint">Vigente desde el 1 de enero de 2027. Si cambia, lo vas a ver acá.</p>
+    <button type="button" id="pOk" class="primary">Entendido</button>
+  </div>
 </dialog>
 <dialog id="wSheet" aria-labelledby="wT">
   <form id="wForm" method="dialog">
@@ -401,6 +440,7 @@
 <script src="js/goals.js"></script>
 <script src="js/answers.js"></script>
 <script src="js/mango.js"></script>
+<script src="js/demo.js"></script>
 <script src="js/app.js"></script>
 <script src="js/glass.js"></script>
 </body>

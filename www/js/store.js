@@ -4,7 +4,7 @@
 // Dentro de claude.ai usa el espacio privado de cada persona. Afuera, la cuenta propia
 // (remote.js) si config.js tiene un servidor; si no, guarda en el dispositivo.
 async function openStore(on) {
-  return window.claude && claude.use ? cloudStore(on) : BACKEND.url ? remoteStore(on) : localStore(on);
+  return window.claude && claude.use ? cloudStore(on) : demo.on ? demo.open(on) : BACKEND.url ? remoteStore(on) : localStore(on);
 }
 const LISTS = ['movs', 'cats', 'creds', 'cfg', 'cards', 'inv', 'goals', 'saves'];
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);

@@ -20,6 +20,8 @@ App de finanzas personales. Un solo código web (`www/`), sin paso de compilaci�
 - `js/config.js`: dirección y clave pública de Supabase. Vacío: sin cuentas, guarda en el dispositivo.
 - `js/motion.js`: números que cuentan y barras que crecen desde lo último que se vio. `js/glass.js`: cápsula de cristal de los menús (`.seg` y `nav`).
 - `js/remote.js`: login con invitación, guardado con copia local y cambios en espera sin señal, cuenta, instalación y bienvenida. `vendor/supabase.js` es supabase-js 2.121.0.
+- `js/demo.js`: ejemplo con datos inventados, armados respecto de hoy. Se abre desde "Tu cuenta" o con `#ejemplo`, sin cuenta; no lee ni escribe los datos de nadie.
+- Aviso de privacidad: `#pSheet` en `index.html`. Actualizarlo (y su fecha) si la app guarda algo nuevo o se conecta con otro servicio.
 - `sw.js`, `manifest.webmanifest`: instalación y uso sin señal. Al agregar un archivo a `www/`, sumarlo a la lista de `sw.js`.
 - `js/answers.js`: respuestas de Mango a preguntas comunes, calculadas en el dispositivo y sin IA. Si no entiende devuelve `null`. `suggest()` elige las preguntas parecidas que se ofrecen para tocar; cada una de `QUESTIONS` tiene que tener respuesta siempre.
 - `js/mango.js`: consejos y chat. Dentro de claude.ai contesta Claude; afuera contesta `answers.js` y ofrece preguntas parecidas. El enlace para llevar lo demás a claude.ai/new?q= está apagado: se prende con `TO_CLAUDE` en `js/brand.js`. Para sumar IA afuera: pasar a `use()` una función que llame a un servidor propio, que es donde va la clave.

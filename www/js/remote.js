@@ -3,6 +3,14 @@
 //   buhorro.<persona>.q.<lista>.<id>  cambio sin subir (documento, o null si se borró)
 const loadScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(Error('script')); document.head.append(s); });
 
+// Cotizaciones, índices y precios los publica el sitio una vez por día.
+function siteData(on) {
+  const file = f => fetch('data/' + f).then(r => r.ok ? r.json() : null).catch(() => null);
+  file('cotizaciones.json').then(d => { if (d?.latest) on.rates(d.latest); if (d?.indices) on.indices(d.indices); });
+  file('indices.json').then(d => { on.indexes(d); });
+  file('precios.json').then(d => { if (d?.list && Object.keys(d.list).length) on.prices(d.list); });
+}
+
 async function remoteStore(on) {
   await loadScript('vendor/supabase.js');
   const sb = supabase.createClient(BACKEND.url, BACKEND.key, { auth: { storageKey: 'buhorro.sesion', detectSessionInUrl: false } });
@@ -66,11 +74,7 @@ async function remoteStore(on) {
   addEventListener('online', () => sync(true));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(true); });
 
-  // cotizaciones, índices y precios los publica el sitio una vez por día
-  const file = f => fetch('data/' + f).then(r => r.ok ? r.json() : null).catch(() => null);
-  file('cotizaciones.json').then(d => { if (d?.latest) on.rates(d.latest); if (d?.indices) on.indices(d.indices); });
-  file('indices.json').then(d => { on.indexes(d); });
-  file('precios.json').then(d => { if (d?.list && Object.keys(d.list).length) on.prices(d.list); });
+  siteData(on);
 
   const put = (n, id, doc) => {
     localStorage.setItem(Q + n + '.' + id, JSON.stringify(doc));
@@ -98,12 +102,14 @@ async function signIn(sb) {
       el('lGo').textContent = fresh ? 'Crear cuenta' : 'Entrar';
       el('lSwap').textContent = fresh ? 'Ya tengo cuenta' : 'Crear una cuenta';
       el('lSwap').hidden = !code;
-      el('lNote').textContent = fresh ? 'Anotá la contraseña: por ahora no se recupera por mail. Cada persona ve solo sus datos en la app. Quien la administra podría acceder a la base donde se guardan.' :
+      el('lNote').textContent = fresh ? 'Anotá la contraseña: por ahora no se recupera por mail.' :
         code ? '' : '¿No tenés cuenta? Pedile un enlace de invitación a quien te contó de ' + APP + '.';
+      el('lOk').hidden = !fresh;
       el('lPass').autocomplete = fresh ? 'new-password' : 'current-password';
       el('lErr').hidden = true;
     };
     el('lSwap').onclick = () => { fresh = !fresh; draw(); };
+    el('lPriv').onclick = privacy;
     el('lEye').onclick = () => { const p = el('lPass'), s = p.type === 'password'; p.type = s ? 'text' : 'password'; el('lEye').textContent = s ? 'Ocultar' : 'Mostrar'; };
     el('lForm').onsubmit = async e => {
       e.preventDefault();
@@ -150,6 +156,8 @@ function accountSheet(sb, user, pending, wipe, flush) {
     await sb.auth.signOut({ scope: 'local' }).catch(() => {});
     wipe(); location.hash = ''; location.reload();
   };
+  el('aPriv').onclick = privacy;
+  el('aDemo').onclick = demo.enter;
   deleteSheet(sb, user, wipe);
 }
 
@@ -186,6 +194,13 @@ function deleteSheet(sb, user, wipe) {
     sessionStorage.setItem('buhorro.borrada', '1');
     location.hash = ''; location.reload();
   };
+}
+
+function privacy() {
+  const s = el('pSheet');
+  el('pClose').onclick = el('pOk').onclick = () => s.close();
+  s.onclick = e => { if (e.target === s) s.close(); };
+  s.showModal(); s.scrollTop = 0;
 }
 
 /* ---------- instalar ---------- */
